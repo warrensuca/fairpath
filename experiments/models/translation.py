@@ -4,8 +4,8 @@ from transformers import AutoTokenizer, AutoModelForSeq2SeqLM
 from lingua import Language, LanguageDetectorBuilder
 
 class Translator:
-    def __init__(self, inp_text: str, model_name: str = "facebook/nllb-200-distilled-600M"):
-        self.inp_text = inp_text
+    def __init__(self, model_name: str = "facebook/nllb-200-distilled-600M"):
+        
 
         #bengali, chinese, french, german, japanese, russian, spanish, swahili, telugu, thai, english
         self.detector = LanguageDetectorBuilder.from_languages(*[Language.BENGALI, Language.CHINESE, Language.GERMAN, Language.JAPANESE, Language.RUSSIAN, Language.SPANISH, Language.SWAHILI, Language.TELUGU, Language.THAI, Language.ENGLISH]).build()
@@ -16,8 +16,8 @@ class Translator:
         self.translator = AutoModelForSeq2SeqLM.from_pretrained(model_name, self.device)
         
 
-    def identify(self):
-        detected_lang = self.detector.detect_language_of(self.inp_text)
+    def identify(self, inp_text: str) -> str:
+        detected_lang = self.detector.detect_language_of(inp_text)
         # confidence_values = detector.compute_language_confidence_values(text)
 
         FORMAT_MAP = {
@@ -36,9 +36,9 @@ class Translator:
 
         return FORMAT_MAP[detected_lang.name]
 
-    def translate(self, source_lang, output_lang):
+    def translate(self, inp_text: str, source_lang: str, output_lang: str) -> str:
         tokenizer = AutoTokenizer.from_pretrained(self.model_name, src_lang = source_lang)
-        inputs = tokenizer(self.text, return_tensors="pt").to(self.device)
+        inputs = tokenizer(inp_text, return_tensors="pt").to(self.device)
 
         forced_bos_token_id = tokenizer.convert_tokens_to_ids(output_lang)
 
