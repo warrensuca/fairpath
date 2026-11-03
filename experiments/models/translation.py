@@ -1,0 +1,53 @@
+import pandas as pd
+import torch
+from transformers import AutoTokenizer, AutoModelForSeq2SeqLM
+from lingua import Language, LanguageDetectorBuilder
+
+class Translator:
+    def __init__(self, inp_text: str, model_name: str = "facebook/nllb-200-distilled-600M"):
+        self.inp_text = inp_text
+
+        #bengali, chinese, french, german, japanese, russian, spanish, swahili, telugu, thai, english
+        self.detector = LanguageDetectorBuilder.from_languages(*[Language.BENGALI, Language.CHINESE, Language.GERMAN, Language.JAPANESE, Language.RUSSIAN, Language.SPANISH, Language.SWAHILI, Language.TELUGU, Language.THAI, Language.ENGLISH]).build()
+
+        #could switch to 1.3B, make this configurable on the ui
+        self.model_name = model_name
+        self.device = "cuda" if torch.cuda.is_available() else "cpu"
+        self.translator = AutoModelForSeq2SeqLM.from_pretrained(model_name, self.device)
+        
+
+    def identify(self):
+        detected_lang = self.detector.detect_language_of(self.inp_text)
+        # confidence_values = detector.compute_language_confidence_values(text)
+
+        FORMAT_MAP = {
+            "BENGALI": "ben_Beng",    
+            "CHINESE": "zho_Hans",   
+            "FRENCH": "fra_Latn",     
+            "GERMAN": "deu_Latn",     
+            "JAPANESE": "jpn_Jpan",   
+            "RUSSIAN": "rus_Cyrl",    
+            "SPANISH": "spa_Latn",    
+            "SWAHILI": "swh_Latn",    
+            "TELUGU": "tel_Telu",     
+            "THAI": "tha_Thai",       
+            "ENGLISH": "eng_Latn"     
+        }
+
+        return FORMAT_MAP[detected_lang.name]
+
+    def translate(self, source_lang, output_lang):
+        tokenizer = AutoTokenizer.from_pretrained(self.model_name, src_lang = source_lang)
+        inputs = tokenizer(self.text, return_tensors="pt").to(self.device)
+
+        forced_bos_token_id = tokenizer.convert_tokens_to_ids(output_lang)
+
+        outputs = self.translator.generate(
+            **inputs,
+            forced_bos_token_id=forced_bos_token_id,
+            max_length=128
+        )
+
+        translated_text = tokenizer.decode(outputs[0], skip_special_tokens=True)
+
+        return translated_text
