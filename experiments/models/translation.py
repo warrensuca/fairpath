@@ -13,7 +13,7 @@ class Translator:
         #could switch to 1.3B, make this configurable on the ui
         self.model_name = model_name
         self.device = "cuda" if torch.cuda.is_available() else "cpu"
-        self.translator = AutoModelForSeq2SeqLM.from_pretrained(model_name, self.device)
+        self.translator = AutoModelForSeq2SeqLM.from_pretrained(model_name).to(self.device)
         
 
     def identify(self, inp_text: str) -> str:
@@ -33,7 +33,7 @@ class Translator:
             "THAI": "tha_Thai",       
             "ENGLISH": "eng_Latn"     
         }
-
+        
         return FORMAT_MAP[detected_lang.name]
 
     def translate(self, inp_text: str, source_lang: str, output_lang: str) -> str:
@@ -51,3 +51,21 @@ class Translator:
         translated_text = tokenizer.decode(outputs[0], skip_special_tokens=True)
 
         return translated_text
+
+if __name__ == '__main__':
+    translator = Translator()
+
+    '''
+    spanish_df = pd.read_csv('data/datasets/train/es_train.csv')
+
+    text = spanish_df.iloc[0,1]
+    print(text)
+
+    src_lang = translator.identify(text)
+    print(src_lang)
+
+    translated_text = translator.translate(text, src_lang, 'eng_Latn')
+
+    print(translated_text)
+    '''
+    print(translator.translate("Solve this problem. Return only the numerical answer", 'eng_Latn', 'spa_Latn'))

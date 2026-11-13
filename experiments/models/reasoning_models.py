@@ -1,12 +1,12 @@
 import torch
 from transformers import AutoTokenizer, AutoModelForCausalLM
-from translation import Translator
+from .translation import Translator
 
 
 class Reasoning:
-    def __init__(self, inp_text: str, model_id: str):
-        self.inp_text = inp_text
-        self.model_id = "meta-llama/Llama-3-8B-Instruct"
+    def __init__(self, model_id: str = "meta-llama/Llama-3-8B-Instruct"):
+        #self.inp_text = inp_text
+        self.model_id = model_id
 
         # Load the tokenizer compatible with the model
         self.tokenizer = AutoTokenizer.from_pretrained(model_id)
