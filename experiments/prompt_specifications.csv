@@ -1,0 +1,23 @@
+,language,text
+0,ben_Beng,"এই সমস্যা সমাধান করুন। আপনার উত্তরটি শেষ করুনঃ ##### <number>। উত্তরটির শেষ শব্দটি ইউনিট ছাড়াই এবং বিন্যাস ছাড়াই সংখ্যাগত উত্তর হওয়া উচিত
+"
+1,zho_Hans,"解决这个问题.用##### <数>来结束答案.答案的最后一个词应该是没有单元和没有格式化的数字答案
+"
+2,fra_Latn,"Résolvez ce problème. Terminez votre réponse par: #### <number>. Le dernier mot de la réponse doit être la réponse numérique sans unités et sans formatage
+"
+3,deu_Latn,"Beenden Sie Ihre Antwort mit: #### <number>. Das letzte Wort der Antwort sollte die numerische Antwort ohne Einheiten und ohne Formatierung sein
+"
+4,jpn_Jpan,"この問題を解く. ##### <数> で答えを終了する.答えの最後の言葉は単位なしとフォーマットなしの数値答えであるべきです
+"
+5,rus_Cyrl,"Решите эту проблему. Завершите свой ответ: #### <number>. Последнее слово ответа должно быть числовым ответом без единиц и без форматирования
+"
+6,spa_Latn,"Resolva este problema. Terminar su respuesta con: #### <number>. La última palabra de la respuesta debe ser la respuesta numérica sin unidades y sin formato
+"
+7,swh_Latn,"Kutatua tatizo hili. kumaliza jibu lako na: ##### <nombre>. neno la mwisho la jibu lazima kuwa jibu la idadi bila vitengo na bila format
+"
+8,tel_Telu,"ఈ సమస్యను పరిష్కరించండి. మీ ప్రతిస్పందనను ముగించండిః ##### <number>. ప్రతిస్పందన యొక్క చివరి పదం యూనిట్లు లేకుండా మరియు ఫార్మాటింగ్ లేకుండా సంఖ్యా సమాధానం ఉండాలి
+"
+9,tha_Thai,"แก้ปัญหานี้ ปิดท้ายคําตอบของคุณด้วย: ##### <จํานวน> คําสุดท้ายของคําตอบควรจะเป็นคําตอบจํานวน โดยไม่มีหน่วยและโดยไม่มีการฟอร์เมท
+"
+10,eng_Latn,"Solve this problem. End your answer with: #### <number>. The last word of the answer should be the numerical answer without units and without formatting
+"

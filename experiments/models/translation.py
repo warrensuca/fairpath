@@ -14,7 +14,7 @@ class Translator:
         self.model_name = model_name
         self.device = "cuda" if torch.cuda.is_available() else "cpu"
         self.translator = AutoModelForSeq2SeqLM.from_pretrained(model_name).to(self.device)
-        
+        self.tokenizer = AutoTokenizer.from_pretrained(model_name)
 
     def identify(self, inp_text: str) -> str:
         detected_lang = self.detector.detect_language_of(inp_text)
@@ -37,18 +37,21 @@ class Translator:
         return FORMAT_MAP[detected_lang.name]
 
     def translate(self, inp_text: str, source_lang: str, output_lang: str) -> str:
-        tokenizer = AutoTokenizer.from_pretrained(self.model_name, src_lang = source_lang)
-        inputs = tokenizer(inp_text, return_tensors="pt").to(self.device)
+        self.tokenizer.src_lang = source_lang
+        inputs = self.tokenizer(inp_text, return_tensors="pt").to(self.device)
 
-        forced_bos_token_id = tokenizer.convert_tokens_to_ids(output_lang)
+        forced_bos_token_id = self.tokenizer.convert_tokens_to_ids(output_lang)
 
         outputs = self.translator.generate(
             **inputs,
             forced_bos_token_id=forced_bos_token_id,
-            max_length=128
+            max_new_tokens=512,
+            max_length=None,
+            no_repeat_ngram_size=4,
+            repetition_penalty=1.2
         )
 
-        translated_text = tokenizer.decode(outputs[0], skip_special_tokens=True)
+        translated_text = self.tokenizer.decode(outputs[0], skip_special_tokens=True)
 
         return translated_text
 
