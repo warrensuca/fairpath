@@ -124,7 +124,7 @@ class Translator:
         engines: list = None
     ) -> str:
         if engines is None:
-            engines = ["google", "yandex", "bing", "alibaba", "deepl", "lara"]
+            engines = ["google", "bing", "niutrans", "yandex",  "alibaba", "deepl", "lara"]
 
         target_iso = NLLB_TO_ISO.get(output_lang, output_lang)
         #source_iso = "auto" if source_lang == "auto" else NLLB_TO_ISO.get(source_lang, source_lang)

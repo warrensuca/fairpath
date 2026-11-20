@@ -4,7 +4,7 @@ from transformers import AutoTokenizer, AutoModelForCausalLM
 try:
     from .translation import Translator
 except (ImportError, ValueError):
-    from translation import Translator
+    from experiments.models.translation import Translator
 import re
 import os
 import litellm
@@ -111,6 +111,8 @@ class Reasoning:
     def parse_answer(self, response: str):
         if not response:
             return None
+        if isinstance(response, (list, tuple)):
+            response = response[0]
 
         def _clean_num(val: str):
             if not val:
