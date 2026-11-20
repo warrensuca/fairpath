@@ -124,10 +124,10 @@ class Translator:
         engines: list = None
     ) -> str:
         if engines is None:
-            engines = ["bing", "alibaba", "deepl", "lara"]
+            engines = ["google", "yandex", "bing", "alibaba", "deepl", "lara"]
 
         target_iso = NLLB_TO_ISO.get(output_lang, output_lang)
-        source_iso = "auto" if source_lang == "auto" else NLLB_TO_ISO.get(source_lang, source_lang)
+        #source_iso = "auto" if source_lang == "auto" else NLLB_TO_ISO.get(source_lang, source_lang)
 
         for engine in engines:
             try:
@@ -135,7 +135,7 @@ class Translator:
                 translated = ts.translate_text(
                     query_text=inp_text,
                     translator=engine,
-                    from_language=source_iso,
+                    from_language=source_lang,
                     to_language=target_iso,
                     timeout=10.0
                 )
@@ -166,12 +166,12 @@ class Translator:
                 break
 
         # 2. Fallback to `translators` (bing -> alibaba -> baidu)
-        print("[translate_cloud] Falling back to translators (bing, alibaba, deepl, lara)...")
+        print("[translate_cloud] Falling back to translators (google, yandex, bing, alibaba, deepl, lara)...")
         return self.translate_translators(
             inp_text=inp_text,
             output_lang=output_lang,
             source_lang=source_lang,
-            engines=["bing", "alibaba", "deepl", "lara"]
+            engines=["google", "yandex", "bing", "alibaba", "deepl", "lara"]
         )
 
     # Alias for retries method

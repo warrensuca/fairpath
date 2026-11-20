@@ -1,0 +1,251 @@
+,sample,question,true_answer,native_answer,native_correct,routed_answer,routed_correct
+0,0,Los patos de Janet ponen 16 huevos por día. Ella come tres e...,18,18,True,18,True
+1,1,Una bata lleva 2 rollos de tela azul y la mitad de esa canti...,3,3,True,3,True
+2,2,Josh decide intentar remodelar y vender una casa. Compra una...,70000,70000,True,25000,False
+3,3,James decide correr 3 carreras de velocidad 3 veces por sema...,540,540,True,540,True
+4,4,"Todos los días, Wendi alimenta a cada uno de sus pollos con ...",20,20,True,20,True
+5,5,Kylar fue a la tienda a comprar vasos para su nuevo departam...,64,64,True,64,True
+6,6,En Toulouse hay el doble de ovejas que en Charleston. En Cha...,260,260,True,,False
+7,7,"Carla está descargando un archivo de 200 GB. Por lo general,...",160,160,True,160,True
+8,8,John conduce durante 3 horas a una velocidad de 60 mph y lue...,45,45,True,45,True
+9,9,La tarifa de Eliza por hora para las primeras 40 horas de tr...,460,460,True,460,True
+10,10,Un programa nuevo tuvo 60 descargas en el primer mes. La can...,366,366,True,468,False
+11,11,Toula fue a la panadería y compró distintos tipos de pastele...,694,694,True,694,True
+12,12,Carlos planta un limonero. Plantar el árbol le costará $90. ...,13,12,False,12,False
+13,13,Melanie es vendedora a domicilio. Vendió un tercio de sus as...,18,18,True,18,True
+14,14,"En una clase de danza de 20 estudiantes, el 20 % se inscribi...",60,60,True,60,True
+15,15,Un comerciante quiere elegir entre 2 planes de compra: joyas...,125,125,True,125,True
+16,16,Dos trenes salen de San Rafael a la misma hora. Comienzan a ...,230,230,True,230,True
+17,17,A Jill le pagan $20 la hora por enseñar y $30 por ser entren...,57500,57500,True,57500,True
+18,18,Claire prepara una tortilla de huevos con 3 huevos todas las...,7,7,True,7,True
+19,19,Marissa sale de excursión por un sendero de 12 millas. Le ll...,6,6,True,6,True
+20,20,Tengo 10 litros de refresco de naranja que contienen dos ter...,15,15,True,15,True
+21,21,Raymond y Samantha son primos. Raymond nació 6 años antes qu...,14,14,True,14,True
+22,22,Billy vende DVD. El martes recibe 8 clientes. Sus primeros 3...,7,7,True,7,True
+23,23,Una vela se derrite 2 centímetros cada hora que está encendi...,8,,False,8,True
+24,24,"Kyle compró el libro más vendido del año pasado por $19,50. ...",26,26,True,26,True
+25,25,"Marie pidió una comida con pollo que cuesta $12, 5 cajas de ...",2,2,True,2,True
+26,26,"Mishka compró 3 pares de pantalones cortos, 3 pares de panta...",243,243,True,243,True
+27,27,Cynthia come una porción de helado todas las noches. Compra ...,16,16,True,16,True
+28,28,Henry hizo dos paradas durante su viaje en bicicleta de 60 m...,25,25,True,25,True
+29,29,Gloria está comprando zapatos cuando ve un par de botas que ...,104,104,True,104,True
+30,30,La proporción de las edades de Darrell y Allen es 7:11. Calc...,109,109,True,109,True
+31,31,Gunter está tratando de contar los caramelos de goma que hay...,80,80,True,80,True
+32,32,John cuida 10 perros. A cada perro le lleva media hora por d...,35,35,True,35,True
+33,33,Gretchen tiene 110 monedas. Hay 30 monedas más de oro que de...,70,70,True,,False
+34,34,Siobhan tiene 2 joyas menos que Aaron. Aaron tiene 5 joyas m...,23,23,True,,False
+35,35,Mike juega al pimpón durante 40 minutos. En los primeros 20 ...,9,,False,9,True
+36,36,Terry come 2 yogures por día. Actualmente hay una oferta de ...,75,75,True,75,True
+37,37,John planea vender todos sus juguetes y usar el dinero para ...,2,2,True,2,True
+38,38,John corre 60 millas por semana. Corre 3 días a la semana. E...,10,4,False,10,True
+39,39,Dana puede correr a una velocidad cuatro veces más rápido qu...,18,18,True,18,True
+40,40,El iPhone de Brandon es cuatro veces más viejo que el iPhone...,8,8,True,8,True
+41,41,"El gran dragón, Perg, se sentó en lo alto del monte Farbo, e...",200,200,True,200,True
+42,42,La abuela Jones horneó 5 pasteles de manzana para el almuerz...,26,26,True,26,True
+43,43,"Según la información nutricional, un paquete de papas fritas...",48,48,True,48,True
+44,44,Charlie quiere vender velas de cera de abeja. Por cada libra...,20,20,True,20,True
+45,45,Meredith es una bloguera independiente que escribe sobre tem...,104,,False,,False
+46,46,Candice puso 80 notas adhesivas en su bolso antes de irse a ...,163,163,True,,False
+47,47,John compra el doble de corbatas rojas que de corbatas azule...,800,800,True,800,True
+48,48,Tracy usó un trozo de alambre de 4 pies de largo para sujeta...,8,8,True,8,True
+49,49,Richard vive en un edificio de apartamentos de 15 plantas. E...,30,30,True,30,True
+50,50,Lloyd tiene una granja avícola. Las gallinas ponen 252 huevo...,294,294,True,294,True
+51,51,La embarcación de Tom puede recorrer 10 millas por hora. Tom...,5,5,True,5,True
+52,52,La bolsa de libros de Uriah se está poniendo demasiado pesad...,15,15,True,15,True
+53,53,Un mecánico cobra diferentes tarifas para reparar los neumát...,40,40,True,40,True
+54,54,Las hermanas Doubtfire están conduciendo a su casa con 7 gat...,40,40,True,40,True
+55,55,Jean tiene 30 paletas. Jean come 2 de las paletas. Con las p...,14,14,True,14,True
+56,56,Peter planea ir al cine esta semana. Siempre compra una entr...,3,3,True,,False
+57,57,Un puente de madera no puede soportar más de 5000 libras. Un...,83,83,True,83,True
+58,58,Stephen hizo un pedido en línea de comestibles. La factura f...,57,57,True,57,True
+59,59,Un arbusto de frambuesas tiene 6 racimos con 20 frutas cada ...,187,,False,,False
+60,60,"Una canasta contiene 25 naranjas, de las cuales 1 está en ma...",17,,False,,False
+61,61,Janet compra un broche para su hija. Paga $500 por el materi...,1430,1430,True,1430,True
+62,62,"Si Marcy trabaja para la misma empresa durante 40 años, reci...",25000,37500,False,37500,False
+63,63,Aleena se suscribió a un servicio de streaming que le cobra ...,1596,1596,True,1596,True
+64,64,Sophia está pensando en hacer un viaje en automóvil por la c...,300,300,True,300,True
+65,65,Jim pasa 2 horas mirando televisión y luego decide irse a la...,36,36,True,36,True
+66,66,Hay cuatro escuelas compitiendo en un torneo de baloncesto. ...,48,48,True,48,True
+67,67,Un cazador de tesoros encontró un cofre escondido lleno de g...,595,595,True,595,True
+68,68,"En la escuela del Dr. Wertz, hay el doble de niños que de ni...",36,36,True,36,True
+69,69,Bailey comienza con una determinada cantidad de dinero. Lueg...,60,60,True,60,True
+70,70,"Judy enseña 5 clases de baile, todos los días de la semana y...",7425,7425,True,,False
+71,71,Kelian tiene dos recetas para preparar platos: una tiene 20 ...,60,,False,60,True
+72,72,Tommy está recaudando fondos para su organización benéfica v...,221,,False,221,True
+73,73,"Shiela compró cinco teléfonos celulares a $150 cada uno, en ...",255,255,True,255,True
+74,74,Artie tiene un puesto de flores en el Mercado de Agricultore...,88,88,True,88,True
+75,75,Luke pasa el tiempo en la playa construyendo castillos de ar...,60,60,True,60,True
+76,76,Cecilia acaba de comprar un cachorro nuevo. Según el veterin...,5,5,True,5,True
+77,77,"Si Raymond lava la mitad de la ropa que Sarah, y Sarah lava ...",100,100,True,100,True
+78,78,"Vincent puede comprar flores en ramos de 3 unidades por $2,5...",6,6,True,6,True
+79,79,"John adopta un perro. Lleva al perro al peluquero, que le cu...",70,70,True,70,True
+80,80,"Dos niñas recibieron, cada una, 1/6 de los 24 litros de agua...",10,10,True,10,True
+81,81,Charlie tenía 10 pegatinas. Compró 21 pegatinas en una tiend...,17,17,True,17,True
+82,82,Grace pesa 125 libras. Alex pesa 2 libras menos que 4 veces ...,623,623,True,623,True
+83,83,Dan planta 3 rosales. Cada rosal tiene 25 rosas. Cada rosa t...,600,,False,600,True
+84,84,Un equipo de fútbol americano jugó 22 partidos. Ganó 8 más d...,15,,False,,False
+85,85,Gene está cosiendo un edredón con viejas camisetas que ha tr...,44,44,True,44,True
+86,86,Greg ha configurado una alarma que se activa tres veces al d...,22,14.5,False,14.5,False
+87,87,Una empresa le paga a cada uno de sus empleados $600 al mes....,9360,9360,True,9360,True
+88,88,El primer disco de Marilyn vendió 10 veces más copias que el...,8000,8000,True,8000,True
+89,89,Christina está organizando una fiesta de cumpleaños y necesi...,24,18,False,18,False
+90,90,"Ted, el tiranosaurio, planeaba llevar una ensalada de papa a...",225,225,True,225,True
+91,91,Jan tiene tres veces más mascotas que Marcia. Marcia tiene d...,28,28,True,28,True
+92,92,"Emily tiene 4 hijos llamados Amy, Jackson, Corey y James. Am...",4,4,True,4,True
+93,93,Lee antes podía correr las carreras de obstáculos de 400 met...,36,4,False,,False
+94,94,"En un vecindario, la cantidad de conejos domésticos es doce ...",348,348,True,348,True
+95,95,"De los 200 alumnos de 5 grado, 2/5 son niños, y 2/3 de las n...",40,40,True,40,True
+96,96,Harry durmió 9 horas anoche. Su amigo James durmió solo 2/3 ...,3,3,True,3,True
+97,97,"Cuando Freda prepara salsa con tomates enlatados, estos pier...",12,12,True,12,True
+98,98,En la autopista se formó una fila de autos. Algunos de los a...,5,5,True,5,True
+99,99,"Mary es una ferviente jardinera. Ayer, recibió 18 nuevas pla...",58,58,True,58,True
+100,100,Jerome tenía 4 amigos que venían a visitarlo un día determin...,175,175,True,175,True
+101,101,"Solo tiene que leer 4 páginas del libro de ciencias, 20 pági...",6,6,True,6,True
+102,102,"A John le gusta tomar un vaso de agua con el desayuno, el al...",26,26,True,26,True
+103,103,Un banco de niebla ingresa desde el océano para cubrir una c...,140,140,True,140,True
+104,104,Poppy está armando un rompecabezas de 1000 piezas. Coloca un...,500,,False,,False
+105,105,Cody come tres veces más galletas que Amir. Si Amir come 5 g...,20,,False,20,True
+106,106,John tiene 3 cajas. Cada caja tiene 5 pulgadas por 6 pulgada...,72,72,True,72,True
+107,107,"Todas las noches, Frankie mira televisión después de termina...",3,3,True,3,True
+108,108,Henry está preparando galletas para una competencia local de...,50,50,True,50,True
+109,109,"Una estación de gasolina local vende gasolina a $3,00 el gal...",28,28,True,28,True
+110,110,Marcel y Beatrice están haciendo una competencia para ver qu...,45,45,True,45,True
+111,111,El bote de Julia comenzó a tener filtraciones mientras estab...,16,16,True,16,True
+112,112,Un aula tiene una pizarra que comparten entre los 4 maestros...,24,24,True,24,True
+113,113,Ryan planta 2 flores por día en su jardín. ¿Cuántas flores t...,25,25,True,25,True
+114,114,El teléfono de Jamal puede guardar 6 veces más fotografías q...,6,6,True,6,True
+115,115,Sasha se da cuenta de que los precios de la madera subieron ...,90,90,True,270,False
+116,116,Katy prepara café usando cucharaditas de azúcar y tazas de a...,42,42,True,42,True
+117,117,John compra 2 pares de zapatos para cada uno de sus 3 hijos....,360,360,True,360,True
+118,118,Un oficial de aduana en el puerto principal del despacho de ...,4,4,True,4,True
+119,119,El salario total de Adrien era un 30 por ciento más alto que...,95200,99077,False,99077,False
+120,120,Miguel usa 2 cuadernos a la semana para sus dibujos. Si un c...,240,240,True,240,True
+121,121,A Morisette y a Kael se les pidió que trajeran frutas. Moris...,27,27,True,27,True
+122,122,"Sadie durmió 8 horas el lunes. En los dos días siguientes, d...",48,48,True,48,True
+123,123,Rosie puede correr 10 millas por hora durante 3 horas. Despu...,50,50,True,50,True
+124,124,Jennie está colaborando en la oficina de su madre. Tiene una...,10,10,True,10,True
+125,125,Julia estaba preparando una cena en su casa en la que pensab...,10,10,True,10,True
+126,126,Dylan necesita salchichas de pollo y salchichas de pescado p...,82,82,True,82,True
+127,127,"Después de cambiarse a una escuela nueva, Amy hizo 20 amigos...",120,120,True,120,True
+128,128,"La madre de Well vende sandías, pimientos y naranjas en la t...",880,880,True,880,True
+129,129,Un hospital atiende a 500 personas por día. A cada paciente ...,10000,10000,True,10000,True
+130,130,Nissa contrata a 60 trabajadores estacionales para interpret...,30,,False,30,True
+131,131,"En mayo, Joseph gastó $500. En junio, gastó $60 menos. ¿Cuál...",940,940,True,940,True
+132,132,Pam y Fred fueron a un parque de diversiones. Pam se subió a...,60,60,True,60,True
+133,133,"El lunes, Walt caminó 4 millas. El martes, caminó 6 veces la...",13,13,True,13,True
+134,134,Tom hace lavar el auto 4 veces al mes. Si cada lavado de aut...,720,720,True,720,True
+135,135,"Bobby, el amigo de Brian, tiene 5 videojuegos menos que 3 ve...",40,40,True,40,True
+136,136,Quedan 27 unicornios en el mundo. Un tercio de ellos está en...,6,6,True,6,True
+137,137,"Rory pide 2 sándwiches que cuestan $7,50 cada uno, 2 bolsas ...",29,29,True,29,True
+138,138,"Ayer, Mark hizo una prueba que consistía en 75 preguntas. Co...",105,105,True,105,True
+139,139,"En una máquina de dulces, hay 22 más que cuatro veces la can...",70,70,True,70,True
+140,140,"De los 20 automóviles disponibles para alquilar, 12 tienen m...",20,20,True,20,True
+141,141,Hay 700 abejas en una colmena. Hay dos veces más de abejas o...,400,,False,,False
+142,142,Jordan pasa 2 horas al día jugando videojuegos. También tien...,140,140,True,140,True
+143,143,"John compra leche por 2 dólares, huevos por 3 dólares, bombi...",16,16,True,16,True
+144,144,Kim ha comenzado su propio negocio de limpieza y está calcul...,20,20,True,20,True
+145,145,John tiene un campo de piñas de 10 hectáreas. Hay 100 piñas ...,4000,4000,True,4000,True
+146,146,Johnny está recogiendo los juguetes del piso de su habitació...,2125,2125,True,2125,True
+147,147,Debra está monitorizando una colmena de abejas para ver cuán...,75,75,True,75,True
+148,148,Brittany y su mamá van al museo. El costo de la entrada es $...,30,30,True,30,True
+149,149,Charlie tiene tres veces más de amigos en Facebook que Dorot...,16,16,True,6,False
+150,150,Steve y Tim deciden ver quién puede llegar más rápido a su c...,4,4,True,4,True
+151,151,Shawnda decide que los niños de su vecindario realmente saca...,5,5,True,,False
+152,152,Carl compra diez paquetes de galletas. Cada paquete de galle...,4,,False,4,True
+153,153,Dave compró un paquete grande de patatas fritas y comió cato...,48,,False,,False
+154,154,"Los lunes, miércoles y viernes, el estudiante universitario ...",272,272,True,272,True
+155,155,"Bill hornea 300 panecillos, 120 croissants con chocolate y 6...",280,280,True,280,True
+156,156,El guardaparque alimenta a todos los simios del zoológico. P...,1400,1400,True,1400,True
+157,157,Blake y Kelly están compitiendo para ver quién corre más en ...,80,80,True,80,True
+158,158,Raphael fue a comprar algunos útiles escolares. Compró 4 bol...,34,34,True,34,True
+159,159,Finn observa a 11 renacuajos nadando en el estanque. De repe...,15,15,True,15,True
+160,160,"El lunes, un tanque de agua tiene 17 pies de profundidad. El...",16,16,True,16,True
+161,161,Anakin y Locsin fueron a la playa hoy. Anakin atrapó 10 estr...,32,8,False,32,True
+162,162,Si una bolsa de canicas cuesta $20 y el precio aumenta un 20...,92,92,True,92,True
+163,163,"En una sala, hay diferentes juguetes: 5 autitos rojos, 3 muñ...",50,50,True,,False
+164,164,Jackie está tratando de decidir si liquidará sus impuestos s...,15,15,True,,False
+165,165,"Para su cumpleaños número 30, Elvira escogió una computadora...",77,,False,77,True
+166,166,El vecino de Sandra le da una canasta con 9 huevos cada vez ...,5,5,True,5,True
+167,167,"Seth tiene el doble de edad que Brooke. En 2 años, la suma d...",16,16,True,16,True
+168,168,Jimmy tiene $2 más que el doble de dinero que tiene Ethel. S...,18,18,True,18,True
+169,169,Pancho camina 20 millas al día. Salvo los fines de semana qu...,120,120,True,120,True
+170,170,La banda de música hace un pedido de uniformes nuevos. Cada ...,150,150,True,150,True
+171,171,Jake recorre el Museo de entomología. Ve 80 arañas con 8 pat...,1210,1210,True,1210,True
+172,172,Hay cuatro aves en el furgón de cola. Sally Two es tres años...,51,27,False,51,True
+173,173,Jessica está intentando calcular cuánto debe pagar en todas ...,18000,18000,True,18000,True
+174,174,Billy está pelando y cortando papas para preparar una ensala...,95,95,True,95,True
+175,175,Juan y su hermano Carlos venden limonada. Por cada galón que...,15,15,True,,False
+176,176,"En una carrera de 240 asiáticos, 80 eran japoneses y el rest...",100,100,True,,False
+177,177,"Zaid gasta 1/4 de su salario en el alquiler, 1/3 en el combu...",350,350,True,,False
+178,178,"Rani tiene diez cangrejos más que Monic, que tiene 4 cangrej...",122,122,True,122,True
+179,179,Lloyd gana $10 por hora en clases particulares de matemática...,130,130,True,130,True
+180,180,Dos candidatos se postulan para delegado de clase en la escu...,20,20,True,20,True
+181,181,"Sandra, la florista de la esquina, está muy desconforme con ...",160,160,True,160,True
+182,182,"Jean es dos años mayor que Mark. Hace dos años, Mark era 5 a...",23,30,False,23,True
+183,183,Dos equipos de campo y pista compiten entre sí en un relevo ...,2,2,True,2,True
+184,184,Jerry lanza un dado de seis caras. ¿Cuánto más probable es (...,25,25,True,25,True
+185,185,Jenna y su madre recogieron algunas manzanas de su huerto de...,30,30,True,30,True
+186,186,Russell trabaja en una tienda de mascotas y está distribuyen...,5,5,True,5,True
+187,187,Mandy le debe $100 a Benedict. Acordaron un interés mensual ...,106,,False,106.12,False
+188,188,Un comerciante compra algunos sacos de trigo a un agricultor...,50,,False,,False
+189,189,"Tres amigos gastaron $20,25 en 3 entradas para la feria. Tam...",34,,False,,False
+190,190,John recoge duraznos durante 3 horas. Puede recoger 2 durazn...,360,360,True,360,True
+191,191,"Los patos necesitan comer 3,5 libras de insectos cada semana...",5,5,True,5,True
+192,192,Tom planta 10 árboles al año. Cada año también corta 2 árbol...,91,91,True,91,True
+193,193,"Sue vive en un vecindario divertido. Un fin de semana, los v...",24,24,True,24,True
+194,194,Violeta quiere comprar crayones nuevos. Necesita de 5 colore...,10,10,True,10,True
+195,195,Un bolígrafo cuesta tanto como un lápiz y una goma de borrar...,12,12,True,12,True
+196,196,"En una ciudad determinada, se distribuirán 200 libras de zan...",120,120,True,120,True
+197,197,"En la ciudad de Soda, hay exactamente 23 786 habitantes. Est...",6277,6277,True,6277,True
+198,198,"Al principio, Elaine tenía 20 cartas de Pokémon. Después de ...",320,200,False,200,False
+199,199,"Mark es revisor de texto. Todas las semanas, revisa la misma...",7500,7500,True,7500,True
+200,200,Baldur saca agua de un pozo. Saca 5 baldes de agua todas las...,55,55,True,,False
+201,201,John gana un premio en el trabajo. El premio consta de una r...,114200,,False,,False
+202,202,Josie cultiva uvas en su granja de 10 acres. Cada acre produ...,100,100,True,,False
+203,203,"La comida favorita de Carl es el queso. Esta semana, comió u...",31,,False,31,True
+204,204,Janet tenía 22 bolígrafos verdes y 10 bolígrafos amarillos. ...,98,98,True,98,True
+205,205,Brinley está en la clase de matemáticas del Sr. Bert. El Sr....,98,98,True,98,True
+206,206,A Micheal le encanta andar en bicicleta. Anda en bicicleta a...,860,860,True,860,True
+207,207,La bolsa de dulces de Noche de Brujas de Joe tiene 25 barras...,2600,2600,True,2600,True
+208,208,Rose fue a la tienda el lunes y compró 4 pasteles. El martes...,76,76,True,76,True
+209,209,Veinte docenas de tazas cuestan $1200 menos que el costo tot...,145,145,True,145,True
+210,210,Sara quiere comprarse una chaqueta y 2 pares de zapatos nuev...,10,10,True,10,True
+211,211,Jerry tiene un gallinero. Las gallinas rojas ponen 3 huevos ...,4,4,True,4,True
+212,212,"A Gary le gusta caminar por la orilla del parque local, que ...",5,5,True,,False
+213,213,"Mientras está en la tienda ""Todo por un dólar"", Sloane cuent...",250,250,True,,False
+214,214,"Jerry tiene dos piscinas, ambas con fugas que las van vacian...",8,,False,,False
+215,215,"Lori quiere comprar un par de zapatos de $320,00 y un cinto ...",44,,False,,False
+216,216,Janeth pidió $2000 prestados y prometió devolverlos con un 1...,220,220,True,220,True
+217,217,Hay 4 rosas en el jarrón. Hay 7 dalias más que rosas en el j...,15,15,True,15,True
+218,218,"La edad de Adrian es tres veces la edad de Harriet, y Harrie...",45,45,True,45,True
+219,219,Cuatro estudiantes anotaron un total de 251 puntos en un jue...,54,54,True,54,True
+220,220,A Carmen le lleva 10 minutos terminar un crucigrama y 5 minu...,70,70,True,70,True
+221,221,Un tanque de agua se llena con 120 litros de agua. Celine us...,90,90,True,90,True
+222,222,Andy planta 90 geranios y 40 petunias menos que geranios. ¿C...,140,140,True,140,True
+223,223,Una empresa gasta $15 000 en publicidad durante un año y lue...,20000,20000,True,20000,True
+224,224,Carlos y Benji están en la playa. Carlos alquila una canoa p...,180,180,True,180,True
+225,225,Andrew planea hacer un viaje por carretera de Nueva Jersey a...,9,9,True,9,True
+226,226,James está contando sus cartas de Pokémon. Tiene 30 de tipo ...,33,,False,,False
+227,227,Chad pidió un burrito personalizado para el almuerzo. El bur...,9,,False,9,True
+228,228,Kalinda está armando un rompecabezas de 360 piezas con su ma...,1,,False,1,True
+229,229,Una plantación de sandías produjo 120 sandías pequeñas. Ashl...,21,21,True,21,True
+230,230,Mark compra una flota de 12 automóviles para su empresa. Cad...,276000,276000,True,276000,True
+231,231,A Kylie y Robert les encanta ir a la playa a recoger conchas...,50,50,True,75,False
+232,232,Dax fue a su granja a recolectar algunas manzanas y encontró...,75,75,True,75,True
+233,233,Hay 36 pingüinos tomando sol en la nieve. Un tercio de ellos...,12,12,True,12,True
+234,234,Steve decide comenzar a comer más tomates y decide cultivar ...,21,14,False,14,False
+235,235,John pide algunas pizzas para compartir con sus amigos. Son ...,10,10,True,10,True
+236,236,Ram usa muchos bolígrafos. Se dio cuenta de que puede ahorra...,31,31,True,31,True
+237,237,"Johnny tomó su mesada de $20 y le agregó $10 más. Luego, inv...",90,90,True,90,True
+238,238,"Mary tiene dos años menos que Joan, que tiene cinco años más...",68,,False,68,True
+239,239,La cantidad de estudiantes en un vestíbulo escolar era 1000....,280,,False,,False
+240,240,James tiene 6 caramelos más que Robert. John tiene el doble ...,21,21,True,,False
+241,241,Dolly tiene dos libros. Pandora tiene uno. Si tanto Dolly co...,6,6,True,,False
+242,242,Mike era amigo por correspondencia de 5 personas. Dejó de se...,3,3,True,3,True
+243,243,Jason tiene un plan de telefonía de 1000 minutos por mes. To...,250,250,True,,False
+244,244,"Griffin tiene 24 patatas fritas, pero Kyle le sacó 5. Billy ...",20,20,True,,False
+245,245,Hay 4 caracoles en un acuario y 32 caracoles en otro acuario...,7,,False,,False
+246,246,La maquilladora de Jeans le cobra $250 la hora. Jeans necesi...,27000,,False,27000,True
+247,247,Isabelle compró artículos de fiesta para la fiesta de cumple...,32,32,True,,False
+248,248,Un chef compró 4 bolsas de cebollas. Cada bolsa pesa 50 libr...,300,,False,300,True
+249,249,"El lunes, Sue comió 4 veces más de galletas que su hermana. ...",5600,,False,6600,False

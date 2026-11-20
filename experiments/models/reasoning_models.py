@@ -74,13 +74,17 @@ class Reasoning:
             {"role": "user", "content": prompt}
         ]
         try:
+
+            
             response = litellm.completion( 
                 model=target_model,
                 messages=messages,
                 num_retries=2,
                 api_key=api_key
             )
-            return response.choices[0].message.content
+
+            
+            return [response.choices[0].message.content, response.usage.prompt_tokens, response.usage.completion_tokens]
         except Exception as e:
             print(f"API call failed: {e}")
             return None
@@ -88,10 +92,10 @@ class Reasoning:
     def route_cloud_generate(self, prompt: str, model: str = None, api_key: str = None):
         source_lang_iso = self.translator.identify(prompt, format="iso")
         #translated_text = self.translator.translate_cloud(prompt, output_lang="en")
-        translated_text = self.translator.translate_translators(prompt, output_lang="en")
+        translated_text = self.translator.translate_translators(prompt, source_lang=source_lang_iso, output_lang="en")
         if not translated_text:
             return None
-
+        
         cloud_response = self.native_cloud_generate(
             prompt=translated_text,
             model=model or self.model_id,
@@ -99,8 +103,9 @@ class Reasoning:
         )
         if not cloud_response:
             return None
+
         
-        return self.translator.translate_translators(cloud_response, output_lang=source_lang_iso)
+        return [self.translator.translate_translators(cloud_response[0], output_lang=source_lang_iso), cloud_response[1], cloud_response[2]]
 
     
     def parse_answer(self, response: str):
