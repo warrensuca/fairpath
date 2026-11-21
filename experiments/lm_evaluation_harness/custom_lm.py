@@ -5,7 +5,7 @@ import time
 
 @register_model("my_custom_model")
 class MyCustomModel(LM):
-    def __init__(self, routing_strategy="native", model_id="gpt-4o-mini", **kwargs):
+    def __init__(self, routing_strategy="native", model_id="gemini/gemini-1.5-flash", api_key = None, fallback_keys = None, **kwargs):
         super().__init__()
         self.routing_strategy = routing_strategy  # "native" or "routed"
         self.model_id = model_id
@@ -19,8 +19,9 @@ class MyCustomModel(LM):
         self.total_latency = 0
         self.total_input_tokens = 0
         self.total_output_tokens = 0
-        
-        self.reasoning_model = Reasoning(model_id=self.model_id, load_local=False)
+        self.api_key = api_key
+        self.fallback_keys = fallback_keys
+        self.reasoning_model = Reasoning(model_id=self.model_id, load_local=False, api_key=api_key, fallback_keys=fallback_keys)
 
     def generate_until(self, requests):
         resps = []
@@ -32,15 +33,22 @@ class MyCustomModel(LM):
             if isinstance(until, str):
                 until = [until]
 
+
             start_time = time.perf_counter()
             
             # Execute generation based on strategy
+            
             if self.routing_strategy == "native":
                 result = self.reasoning_model.native_cloud_generate(prompt=prompt)
             else:
                 result = self.reasoning_model.route_cloud_generate(prompt=prompt)
                 
             latency = time.perf_counter() - start_time
+
+                
+
+                
+
             
             # unpack response and token counts safely
             if result and isinstance(result, (list, tuple)) and len(result) >= 3:

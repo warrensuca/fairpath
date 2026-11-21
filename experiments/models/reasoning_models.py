@@ -10,16 +10,18 @@ import os
 import litellm
 import os
 from dotenv import load_dotenv
-import time
 
 class Reasoning:
-    def __init__(self, model_id: str = "gemini/gemini-3.8-flash", is_instruct: bool = True, load_local: bool = False):
+    def __init__(self, model_id: str = "gemini/gemini-1.5-flash", api_key: str | None = None, fallback_keys: list[str] | None = None, is_instruct: bool = True, load_local: bool = False):
         #self.inp_text = inp_text
         self.model_id = model_id
         self.is_instruct = is_instruct
         self.translator = Translator(load_local=load_local)
         self.model = None
         self.tokenizer = None
+        
+        self.api_key = api_key
+        self.fallback_keys = fallback_keys or []
 
         if load_local:
             self._load_local_model()
@@ -33,6 +35,8 @@ class Reasoning:
                 device_map=device_map,
                 torch_dtype="auto"       
             )
+
+    
 
     def native_local_generate(self, prompt: str):
         self._load_local_model()
@@ -68,28 +72,43 @@ class Reasoning:
     route_generate = route_local_generate
 
 
-    def native_cloud_generate(self, prompt: str, model: str = None, api_key: str = None):
+    def native_cloud_generate(self, prompt: str, model: str = None, api_key: str = None, fallback_keys: list[str] | None = None):
+        primary = api_key or self.api_key
+        fallbacks = fallback_keys if fallback_keys is not None else self.fallback_keys
         target_model = model or self.model_id
+        
+        # if no explicit keys passed, use [None] so LiteLLM defaults to os.environ (.env)
+        keys_to_try = ([primary] if primary else []) + fallbacks
+        if not keys_to_try:
+            keys_to_try = [None]
+
         messages = [
             {"role": "user", "content": prompt}
         ]
-        try:
 
-            
-            response = litellm.completion( 
-                model=target_model,
-                messages=messages,
-                num_retries=2,
-                api_key=api_key
-            )
+        last_error = None
+        for i, key in enumerate(keys_to_try):
+            try:
+                response = litellm.completion( 
+                    model=target_model,
+                    messages=messages,
+                    num_retries=2,
+                    api_key=key
+                )
+                if response and response.choices:
+                    prompt_tokens = getattr(response.usage, "prompt_tokens", 0) if hasattr(response, "usage") else 0
+                    comp_tokens = getattr(response.usage, "completion_tokens", 0) if hasattr(response, "usage") else 0
+                    return [response.choices[0].message.content, prompt_tokens, comp_tokens]
+            except Exception as e:
+                last_error = e
+                print(f"[native_cloud_generate] Key {i+1}/{len(keys_to_try)} failed ({type(e).__name__}: {e})")
+                if i < len(keys_to_try) - 1:
+                    print(f"[native_cloud_generate] Falling back to key {i+2}...")
 
-            
-            return [response.choices[0].message.content, response.usage.prompt_tokens, response.usage.completion_tokens]
-        except Exception as e:
-            print(f"API call failed: {e}")
-            return None
+        print(f"[native_cloud_generate] All {len(keys_to_try)} keys failed. Last error: {last_error}")
+        return None
 
-    def route_cloud_generate(self, prompt: str, model: str = None, api_key: str = None):
+    def route_cloud_generate(self, prompt: str, model: str = None, api_key: str = None, fallback_keys: list[str] | None = None):
         source_lang_iso = self.translator.identify(prompt, format="iso")
         #translated_text = self.translator.translate_cloud(prompt, output_lang="en")
         translated_text = self.translator.translate_translators(prompt, source_lang=source_lang_iso, output_lang="en")
@@ -99,7 +118,8 @@ class Reasoning:
         cloud_response = self.native_cloud_generate(
             prompt=translated_text,
             model=model or self.model_id,
-            api_key=api_key
+            api_key=api_key,
+            fallback_keys=fallback_keys
         )
         if not cloud_response:
             return None

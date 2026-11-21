@@ -2,10 +2,24 @@ from experiments.lm_evaluation_harness.custom_lm import MyCustomModel
 import lm_eval
 from lm_eval import simple_evaluate
 import pandas as pd
+from dotenv import load_dotenv
+import os
 
-def run_eval(routing_strategy="native", model_id="gemini/gemini-3.5-flash-lite", task="mgsm_direct_es", num_samples=5, cache_requests=True):
+load_dotenv()
+GEMINI_API_KEY = os.getenv('GEMINI_API_KEY')
+FALLBACK_KEYS = [os.getenv(f'GEMINI_API_KEY_{i}') for i in range(2, 6) if os.getenv(f'GEMINI_API_KEY_{i}')]
+
+def run_eval(routing_strategy="native", model_id="gemini/gemini-1.5-flash", task="mgsm_direct_es", num_samples=5, cache_requests=True, api_key=None, fallback_keys=None):
     print(f"Running evaluation with [{routing_strategy}] strategy on task [{task}]...")
-    my_model = MyCustomModel(routing_strategy=routing_strategy, model_id=model_id)
+    active_key = api_key or GEMINI_API_KEY
+    active_fallbacks = fallback_keys if fallback_keys is not None else FALLBACK_KEYS
+    
+    my_model = MyCustomModel(
+        routing_strategy=routing_strategy,
+        model_id=model_id,
+        api_key=active_key,
+        fallback_keys=active_fallbacks
+    )
 
     results = lm_eval.simple_evaluate(
         model=my_model,
