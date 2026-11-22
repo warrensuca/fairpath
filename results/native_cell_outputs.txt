@@ -1,0 +1,93 @@
+Running evaluation with [native] strategy on task [mgsm_direct_zh]...
+
+[1;31mGive Feedback / Get Help: https://github.com/BerriAI/litellm/issues/new[0m
+LiteLLM.Info: If you need to debug this error, use `litellm.turn_on_debug()'.
+
+
+--- Accuracy Results ---
+{'mgsm_direct_zh': {'name': 'mgsm_direct_zh', 'alias': 'mgsm_direct_zh', 'sample_len': 50, 'exact_match,remove_whitespace': np.float64(0.0), 'exact_match_stderr,remove_whitespace': 0.0, 'exact_match,flexible-extract': np.float64(0.82), 'exact_match_stderr,flexible-extract': 0.05488392203513869}}
+
+--- Performance Tracking (native) ---
+Average Latency per query: 1.27 seconds
+Total Input Tokens: 3448
+Total Output Tokens: 12528
+Running evaluation with [native] strategy on task [mgsm_direct_es]...
+Generating train split: 100%|██████████| 8/8 [00:00<00:00, 67.91 examples/s]
+Generating test split: 100%|██████████| 250/250 [00:00<00:00, 112762.23 examples/s]
+100%|██████████| 250/250 [00:00<00:00, 858.06it/s]
+
+[1;31mGive Feedback / Get Help: https://github.com/BerriAI/litellm/issues/new[0m
+LiteLLM.Info: If you need to debug this error, use `litellm.turn_on_debug()'.
+
+
+[1;31mGive Feedback / Get Help: https://github.com/BerriAI/litellm/issues/new[0m
+LiteLLM.Info: If you need to debug this error, use `litellm.turn_on_debug()'.
+
+
+[1;31mGive Feedback / Get Help: https://github.com/BerriAI/litellm/issues/new[0m
+LiteLLM.Info: If you need to debug this error, use `litellm.turn_on_debug()'.
+
+
+[1;31mGive Feedback / Get Help: https://github.com/BerriAI/litellm/issues/new[0m
+LiteLLM.Info: If you need to debug this error, use `litellm.turn_on_debug()'.
+
+
+--- Accuracy Results ---
+{'mgsm_direct_es': {'name': 'mgsm_direct_es', 'alias': 'mgsm_direct_es', 'sample_len': 50, 'exact_match,remove_whitespace': np.float64(0.0), 'exact_match_stderr,remove_whitespace': 0.0, 'exact_match,flexible-extract': np.float64(0.78), 'exact_match_stderr,flexible-extract': 0.059178043363451345}}
+
+--- Performance Tracking (native) ---
+Average Latency per query: 1.44 seconds
+Total Input Tokens: 3606
+Total Output Tokens: 13966
+Running evaluation with [native] strategy on task [mgsm_direct_bn]...
+Generating train split: 100%|██████████| 8/8 [00:00<00:00, 186.22 examples/s]
+Generating test split: 100%|██████████| 250/250 [00:00<00:00, 118644.04 examples/s]
+100%|██████████| 250/250 [00:00<00:00, 916.51it/s]
+
+--- Accuracy Results ---
+{'mgsm_direct_bn': {'name': 'mgsm_direct_bn', 'alias': 'mgsm_direct_bn', 'sample_len': 50, 'exact_match,remove_whitespace': np.float64(0.0), 'exact_match_stderr,remove_whitespace': 0.0, 'exact_match,flexible-extract': np.float64(0.36), 'exact_match_stderr,flexible-extract': 0.06857142857142856}}
+
+--- Performance Tracking (native) ---
+Average Latency per query: 1.28 seconds
+Total Input Tokens: 3754
+Total Output Tokens: 11096
+Running evaluation with [native] strategy on task [mgsm_direct_sw]...
+Generating train split: 100%|██████████| 8/8 [00:00<00:00, 1869.54 examples/s]
+Generating test split: 100%|██████████| 250/250 [00:00<00:00, 98894.28 examples/s]
+100%|██████████| 250/250 [00:00<00:00, 924.14it/s]
+
+[1;31mGive Feedback / Get Help: https://github.com/BerriAI/litellm/issues/new[0m
+LiteLLM.Info: If you need to debug this error, use `litellm.turn_on_debug()'.
+
+
+--- Accuracy Results ---
+{'mgsm_direct_sw': {'name': 'mgsm_direct_sw', 'alias': 'mgsm_direct_sw', 'sample_len': 50, 'exact_match,remove_whitespace': np.float64(0.0), 'exact_match_stderr,remove_whitespace': 0.0, 'exact_match,flexible-extract': np.float64(0.8), 'exact_match_stderr,flexible-extract': 0.05714285714285715}}
+
+--- Performance Tracking (native) ---
+Average Latency per query: 1.48 seconds
+Total Input Tokens: 4736
+Total Output Tokens: 15261
+Running evaluation with [native] strategy on task [mgsm_direct_th]...
+Generating train split: 100%|██████████| 8/8 [00:00<00:00, 144.81 examples/s]
+Generating test split: 100%|██████████| 250/250 [00:00<00:00, 121166.63 examples/s]
+100%|██████████| 250/250 [00:00<00:00, 662.56it/s]
+
+--- Accuracy Results ---
+{'mgsm_direct_th': {'name': 'mgsm_direct_th', 'alias': 'mgsm_direct_th', 'sample_len': 50, 'exact_match,remove_whitespace': np.float64(0.0), 'exact_match_stderr,remove_whitespace': 0.0, 'exact_match,flexible-extract': np.float64(0.86), 'exact_match_stderr,flexible-extract': 0.049569575922564196}}
+
+--- Performance Tracking (native) ---
+Average Latency per query: 1.26 seconds
+Total Input Tokens: 4376
+Total Output Tokens: 12662
+Running evaluation with [native] strategy on task [mgsm_direct_te]...
+Generating train split: 100%|██████████| 8/8 [00:00<00:00, 173.56 examples/s]
+Generating test split: 100%|██████████| 250/250 [00:00<00:00, 98587.44 examples/s]
+100%|██████████| 250/250 [00:00<00:00, 676.26it/s]
+
+--- Accuracy Results ---
+{'mgsm_direct_te': {'name': 'mgsm_direct_te', 'alias': 'mgsm_direct_te', 'sample_len': 50, 'exact_match,remove_whitespace': np.float64(0.0), 'exact_match_stderr,remove_whitespace': 0.0, 'exact_match,flexible-extract': np.float64(0.76), 'exact_match_stderr,flexible-extract': 0.06101187572589322}}
+
+--- Performance Tracking (native) ---
+Average Latency per query: 1.38 seconds
+Total Input Tokens: 5157
+Total Output Tokens: 15533

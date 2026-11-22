@@ -5,10 +5,11 @@ import time
 
 @register_model("my_custom_model")
 class MyCustomModel(LM):
-    def __init__(self, routing_strategy="native", model_id="gemini/gemini-1.5-flash", api_key = None, fallback_keys = None, **kwargs):
+    def __init__(self, routing_strategy="native", model_id="gemini/gemini-1.5-flash", api_key = None, fallback_keys = None, sleep_time = 4.0, **kwargs):
         super().__init__()
         self.routing_strategy = routing_strategy  # "native" or "routed"
         self.model_id = model_id
+        self.sleep_time = sleep_time
         
         # per-sample tracking lists (required by lm_eval_runner)
         self.latencies = []
@@ -75,6 +76,9 @@ class MyCustomModel(LM):
             self.total_output_tokens += (out_usg or 0)
             
             resps.append(resp)
+            
+            if self.sleep_time > 0:
+                time.sleep(self.sleep_time)
             
         return resps
 

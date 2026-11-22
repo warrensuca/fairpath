@@ -1,0 +1,886 @@
+doc_id,question,true_answer,model_output,is_correct,latency,input_tokens,output_tokens
+0,Bata wa Janet hutaga mayai 16 kila siku. Huwa anakula matatu wakati wa staftahi kila asubuhi na huokea marafiki zake mafini kila siku kwa mayai manne. Huwa anauza yaliyosalia katika soko la wakulima kila siku kwa $2 kwa kila yai la bata. Huwa anatengeneza pesa ngapi katika dola kila siku katika soko la wakulima?,18,"Ili kupata pesa ambazo Janet hutengeneza katika soko la wakulima kila siku, tunahitaji kufanya hesabu ifuatayo:
+
+1. **Jumla ya mayai anayotaga bata wake kila siku:** Mayai 16
+2. **Mayai anayokula wakati wa staftahi:** Mayai 3
+3. **Mayai anayotumia kuokea mafini:** Mayai 4
+
+Jumla ya mayai anayotumia (kula na kuokea) kila siku:
+$3 + 4 = 7$ mayai
+
+Mayai yaliyosalia ya kuuza katika soko la wakulima:
+$16 - 7 = 9$ mayai
+
+Kama anauza kila yai kwa $2, pesa anazotengeneza kila siku ni:
+$9 \times 2 = 18$
+
+Answer: $18",1.0,1.2626455830177292,102.0,204.0
+1,Joho hutumia komeo 2 za ufumwele wa buluu na nusu ya kiasi hicho cha ufumwele mweupe. Huwa inatumia jumla ya komeo ngapi?,3,"Ili kupata jumla ya komeo anazotumia Joho, tunahitaji kujumlisha idadi ya komeo za ufumwele wa buluu na komeo za ufumwele mweupe.
+
+1. Komeo za buluu = $2$
+2. Komeo za nusu ya kiasi hicho cha ufumwele mweupe = nusu ya $2$ = $\frac{1}{2} \times 2 = 1$
+
+Jumla ya komeo = $2 \text{ (buluu)} + 1 \text{ (mweupe)} = 3$
+
+**Jibu:**
+Jo huwa inatumia jumla ya komeo **3**.",1.0,1.0335963750258088,53.0,157.0
+2,"Josha anaamua kujaribu kununua nyumba na kuuza kwa faida. Ananunua nyumba kwa $80,000 na kutumia $50,000 kuikarabati. Hii iliongeza thamani ya nyumba hiyo kwa 150%. Alipata faida ya kiasi gani?",70000,"Ili kupata faida ambayo Josha alipata, tunahitaji kufuata hatua zifuatazo:
+
+1. **Gharama ya awali na ukarabati:**
+   * Bei ya kununua nyumba = $80,000
+   * Gharama ya ukarabati = $50,000
+   * **Jumla ya mtaji uliowekwa** = $80,000 + $50,000 = $130,000
+
+2. **Kuongezeka kwa thamani:**
+   * Swali linasema ukarabati uliongeza thamani ya nyumba hiyo kwa 150% (ikimaanisha nyumba iliongezewa thamani inayotokana na ukarabati kwa asilimia 150 ya gharama ya ukarabati, au thamani ya nyumba ilipanda kwa kiasi hicho). Mara nyingi katika maswali ya aina hii, ongezeko la thamani linamaanisha faida ya ziada kutoka kwenye ukarabati au thamani mpya. 
+   * Kiasi cha ongezeko la thamani kutokana na ukarabati = 150% ya gharama ya ukarabati ($50,000):
+     $$\frac{150}{100} \times 50,000 = 1.5 \times 50,000 = \$75,000$$
+   *(Kumbuka: Wakati mwingine maneno ""aliongeza thamani kwa 150%"" inamaanisha thamani ilipanda kwa asilimia 150 ya gharama ya ukarabati au mtaji. Hapa, ongezeko halisi la thamani ni $75,000 zaidi ya gharama zilizotumika).*
+
+   Hata hivyo, kama swali linamaanisha kuwa ukarabati ulizalisha ziada ya 150% ya gharama ya ukarabati yenyewe:
+   * Thamani ya mauzo (Bei ya kuuzia) = Bei ya kununua + Gharama ya ukarabati + Ongezeko la thamani
+   * Thamani ya mauzo = $80,000 + $50,000 + $75,000 = $205,000
+
+3. **Hesabu ya Faida:**
+   * Faida = Thamani ya mauzo - Jumla ya mtaji (Gharama ya kununua + Ukarabati)
+   * Faida = $205,000 - $130,000 = **$75,000**
+
+*(Njia nyingine ya mkato: Kwa kuwa ukarabati wa $50,000 uliongeza thamani kwa 150%, ongezeko hilo lenyewe ndilo faida ya ziada iliyopatikana kutoka kwenye ukarabati huo, ambalo ni $75,000).*
+
+**Jibu:**
+Alipata faida ya **$75,000**.",0.0,2.612046957947314,85.0,702.0
+3,James anaamua kukimbia mbio 3 fupi mara 3 kwa wiki. Anakimbia mita 60 kwa kila mbio fupi. Huwa anakimbia jumla ya mita ngapi kwa wiki?,540,"Ili kupata jumla ya mita anazokimbia James kwa wiki, tunaweza kufanya hesabu ifuatayo:
+
+1. Kwanza, tunatafuta umbali anaokimbia kwa siku moja (mbio 3 fupi zenye urefu wa mita 60 kila moja):
+   $$\text{Mita kwa siku} = 3 \times 60 = 180\text{ mita}$$
+
+2. Pili, tunazidisha umbali huo kwa idadi ya siku anazokimbia kwa wiki (mara 3 kwa wiki):
+   $$\text{Jumla ya mita kwa wiki} = 180 \times 3 = 540\text{ mita}$$
+
+Answer:
+James anakimbia jumla ya **mita 540** kwa wiki.",1.0,1.1159336660057306,56.0,185.0
+4,"Kila siku, Wendi hulisha kila mmoja kati ya kuku wake vikombe vitatu vya chakula mseto cha kuku, kilicho na mbegu, wadudu na mboga ili kusaidia kudumisha afya yao nzuri. Yeye hupatia kuku hao chakula chao katika milo mitatu tofauti. Asubuhi, huwapa kuku wake vikombe 15 vya chakula. Mchana, huwapa kuku wake vikombe vingine 25 vya chakula. Anahitaji kuwapa kuku wake vikombe vingapi vya chakula katika mlo wa mwisho wa siku iwapo idadi ya kuku wa Wendi ni kuku 20?",20,"Ili kupata jibu, tunaweza kufuata hatua hizi:
+
+1. **Hesabu jumla ya chakula ambacho kuku wote wanahitaji kwa siku nzima:**
+   * Wendi ana kuku 20.
+   * Kila kuku hula vikombe 3 kwa siku.
+   * Jumla ya chakula kinachohitajika = $20 \text{ kuku} \times 3 \text{ vikombe} = 60 \text{ vikombe}$.
+
+2. **Hesabu chakula ambacho tayari kimemegawanywa (asubuhi na mchana):**
+   * Asubuhi: vikombe 15
+   * Mchana: vikombe 25
+   * Jumla ya chakula cha asubuhi na mchana = $15 + 25 = 40 \text{ vikombe}$.
+
+3. **Hesabu chakula kinachohitajika katika mlo wa mwisho (jioni):**
+   * Chakula cha mlo wa mwisho = Jumla ya chakula kinachohitajika - (Chakula cha asubuhi + Mchana)
+   * $60 - 40 = 20$
+
+**Jibu:**
+Anahitaji kuwapa kuku wake vikombe **20** vya chakula katika mlo wa mwisho wa siku.",1.0,1.723977042012848,162.0,307.0
+5,"Kylar alienda kwa duka kununua vioo vya jengo lake jipya. Kioo kimoja kinagharimu $5, lakini kila kioo cha pili kinagharimu 60% pekee ya bei. Kylar anataka kununua vioo 16. Anahitaji kulipa pesa ngapi kwa vioo hivyo?",64,"Ili kupata jumla ya pesa anayohitaji kulipa kwa vioo 16, tunaweza kugawanya vioo hivyo katika makundi mawili: vioo vya bei kamili na vioo vya bei iliyopunguzwa.
+
+1. **Vioo vya bei kamili (vya kwanza katika kila jozi):** 
+   Vioo 8 vitagharimu bei kamili ya $5 kila kioo.
+   $$\text{Gharama} = 8 \times \$5 = \$40$$
+
+2. **Vioo vya bei iliyopunguzwa (vya pili katika kila jozi):**
+   Vioo 8 vilivyobaki vitagharimu 60% ya bei ya kawaida ($5).
+   $$\text{Bei ya kioo kimoja kilichopunguzwa} = 60\% \text{ ya } \$5 = 0.60 \times \$5 = \$3$$
+   $$\text{Gharama ya vioo hivi 8} = 8 \times \$3 = \$24$$
+
+3. **Jumla kuu:**
+   $$\text{Jumla} = \$40 + \$24 = \$64$$
+
+Kylar anahitaji kulipa **$64** kwa vioo hivyo.",1.0,1.413230707985349,86.0,294.0
+6,"Toulouse lina kondoo mara mbili ya idadi ya kondoo katika Charleston. Charleston lina kondoo mara 4 ya idadi ya kondoo katika Seattle. Majiji ya Toulouse, Charleston, na Seattle yana jumla ya kondoo wangapi kwa pamoja iwapo Seattle lina kondoo 20?",260,"Ili kupata jumla ya kondoo katika majiji haya matatu, tunahesabu idadi ya kondoo kwa kila jiji hatua kwa hatua kuanzia na Seattle:
+
+1. **Seattle:** Ina kondoo **20**.
+2. **Charleston:** Lina kondoo mara 4 ya idadi ya Seattle.
+   * Kondoo wa Charleston = $4 \times 20 = \mathbf{80}$.
+3. **Toulouse:** Lina kondoo mara mbili ya idadi ya Charleston.
+   * Kondoo wa Toulouse = $2 \times 80 = \mathbf{160}$.
+
+Sasa tunaongeza idadi ya kondoo kutoka majiji yote matatu ili kupata jumla:
+* Jumla = Kondoo wa Seattle + Kondoo wa Charleston + Kondoo wa Toulouse
+* Jumla = $20 + 80 + 160 = \mathbf{260}$
+
+**Answer:**
+Majiji haya yana jumla ya kondoo **260** kwa pamoja.",1.0,1.1210040000732988,71.0,226.0
+7,"Carla anapakua faili ya GB 200. Kwa kawaida anaweza kupakua GB 2 kila dakika, lakini akiwa 40% ya upakuaji, Windows hulazimisha kuanza upya ili kupakia visasisho, na huchukua dakika 20. Kisha Carla ni lazima aanze tena kupakua kuanzia mwanzoni. Itamchukua muda gani kupakuafaili hiyo?",160,"Ili kujua itamchukua Carla muda gani kupakua faili hiyo, tuhesabu hatua kwa hatua:
+
+1. **Ukubwa wa faili:** GB 200.
+2. **Kasi ya kupakua:** GB 2 kwa dakika.
+
+**Jaribio la kwanza (kabla ya Windows kulazimisha kuanza upya):**
+* Carla anafanikiwa kufika 40% ya upakuaji kabla ya kusitishwa.
+* 40% ya GB 200 = $\frac{40}{100} \times 200 = \text{GB 80}$.
+* Muda uliotumika kupakua hadi hapo ($\text{GB 80}$):
+  $$\frac{80 \text{ GB}}{2 \text{ GB kwa dakika}} = \text{dakika 40}$$.
+
+**Muda wa kusimama (Kuanza upya kwa Windows):**
+* Kompyuta yake inachukua **dakika 20** kupakia visasisho na kuwaka tena.
+
+**Jaribio la pili (Kuanza upya tangu mwanzo hadi 100%):**
+* Kwa sababu inabidi aanze upya tangu mwanzo, anahitaji kupakua faili yote ya **GB 200** tena.
+* Muda wa kupakua GB 200 nzima:
+  $$\frac{200 \text{ GB}}{2 \text{ GB kwa dakika}} = \text{dakika 100}$$.
+
+**Jumla ya muda wote:**
+* Muda wa jaribio la kwanza: dakika 40
+* Muda wa kompyuta kuwaka upya: dakika 20
+* Muda wa jaribio la pili (hadi kukamilisha): dakika 100
+
+Jumla = $40 + 20 + 100 = \mathbf{dakika\ 160}$ (au saa 2 na dakika 40).
+
+**Jibu:** Itamchukua **dakika 160** (au saa 2 na dakika 40) kupakua faili hiyo.",0.0,1.83976908295881,103.0,494.0
+8,"John huendesha kwa saa 3 kwa kasi ya maili 60 kwa kila saa na kisha kugeuka kwa sababu anagundua kuwa amesahau kitu muhimu sana nyumbani. Anajaribu kurudi nyumbani kwa saa 4 lakini anatumia saa 2 za kwanza katika trafiki isiyosonga. Anatumia nusu saa inayofuata akiendesha kwa kasi ya maili 30 kwa kila saa, kabla ya kuweza kuendesha muda unaosalia kwa saa 4 katika kasi ya maili 80 kwa saa. Yuko umbali upi kutoka nyumbani mwishoni mwa saa hizo 4?",45,"Ili kujua umbali ambao John yuko kutoka nyumbani mwishoni mwa saa hizo 4 za safari ya kurudi, tunahitaji kuhesabu umbali aliolisafiri kutoka alipogeuka hadi kufikia mwisho wa saa 4. 
+
+Hebu tugawanye safari yake ya kurudi (saa 4) katika sehemu zake:
+
+1. **Saa 2 za kwanza:**
+   * Trafiki haisongi (kasi = 0).
+   * Umbali uliosafiri = $0 \text{ maili/saa} \times 2 \text{ saa} = 0 \text{ maili}$.
+
+2. **Nusu saa inayofuata (saa 2.5 kwa jumla):**
+   * Anaendesha kwa kasi ya maili 30 kwa kila saa kwa muda wa nusu saa ($0.5 \text{ saa}$).
+   * Umbali uliosafiri = $30 \text{ maili/saa} \times 0.5 \text{ saa} = 15 \text{ maili}$.
+
+3. **Muda unaosalia kati ya saa hizo 4:**
+   * Jumla ya muda ni saa 4. Muda uliotumika tayari ni saa 2 (za trafiki) + saa 0.5 (nusu saa) = saa 2.5.
+   * Muda uliosalia = $4 - 2.5 = 1.5 \text{ saa}$ (saa moja na nusu).
+   * Anaendesha kwa kasi ya maili 80 kwa kila saa.
+   * Umbali uliosafiri = $80 \text{ maili/saa} \times 1.5 \text{ saa} = 120 \text{ maili}$.
+
+**Jumla ya umbali aliokaribia nyumbani kwa saa hizo 4:**
+* $0 + 15 + 120 = 135 \text{ maili}$.
+
+Kumbuka kuwa hapo awali alikuwa ameendesha kwa saa 3 kwa kasi ya maili 60 kwa saa, akiwa amesafiri umbali wa maili 180 kutoka nyumbani ($3 \times 60$).
+
+Ili kujua yuko umbali gani kutoka nyumbani sasa:
+* Umbali wa kwanza - Umbali uliorudiwa = $180 - 135 = 45 \text{ maili}$.
+
+**Answer:**
+Yuko umbali wa **maili 45** kutoka nyumbani.",1.0,1.9321164169814438,151.0,568.0
+9,"Kiwango cha Eliza kila saa kwa saa 40 za kwanza anazofanya kazi kila wiki ni $10. Pia anapokea malipo ya muda wa ziada ya mara 1.2 ya malipo yake ya kawaida ya saa. Iwapo Eliza alifanya kazi kwa saa 45 wiki hii, mapato yake ya wiki hii ni ngapi?",460,"Ili kupata mapato ya Eliza kwa wiki hii, tunahitaji kuhesabu mshahara wake kwa saa za kawaida na saa za ziada (overtime).
+
+1. **Saa za kawaida (saa 40 za kwanza):**
+   * Kiwango = $10 kwa saa
+   * Saa zilizofanya kazi = 40
+   * Malipo ya kawaida = $10 \times 40 = \$400$
+
+2. **Saa za ziada (overtime):**
+   * Jumla ya saa alizofanya kazi = 45
+   * Saa za ziada = $45 - 40 = 5$ saa
+   * Kiwango cha saa za ziada ni mara 1.2 ya malipo ya kawaida:
+     $1.2 \times \$10 = \$12$ kwa saa
+   * Malipo ya saa za ziada = $\$12 \times 5 = \$60$
+
+3. **Jumla ya mapato ya wiki hii:**
+   * Malipo ya kawaida + Malipo ya saa za ziada
+   * $\$400 + \$60 = \$460$
+
+**Answer:**
+Mapato ya wiki hii ya Eliza ni **$460**.",1.0,1.2762303330237046,86.0,281.0
+10,"Programu mpya ilipakuliwa mara 60 mwezi wa kwanza. Idadi ya upakuaji katika mwezi wa pili ulikuwa mara tatu ya idadi ya upakuaji katika mwezi wa kwanza, lakini ikapungua kwa 30% katika mwezi wa tatu. Programu hiyo ilipakuliwa mara ngapi kwa jumla katika miezi hiyo mitatu?",366,"Ili kupata idadi ya upakuaji kwa jumla katika miezi hiyo mitatu, hebu tuhesabu mwezi mmoja baada ya mwingine:
+
+1. **Mwezi wa kwanza:**
+   * Idadi ya upakuaji = **60**
+
+2. **Mwezi wa pili:**
+   * Idadi ilikuwa mara tatu ya mwezi wa kwanza ($60 \times 3$) = **180**
+
+3. **Mwezi wa tatu:**
+   * Idadi ilipungua kwa 30% kutoka mwezi wa pili. 
+   * Kwanza, tafuta 30% ya 180: $\frac{30}{100} \times 180 = 54$
+   * Toa punguzo hili kutoka kwa upakuaji wa mwezi wa pili: $180 - 54 =$ **126**
+
+4. **Jumla ya miezi yote mitatu:**
+   * Mwezi wa 1 + Mwezi wa 2 + Mwezi wa 3
+   * $60 + 180 + 126 = 366$
+
+**Jibu:**
+Programu hiyo ilipakuliwa mara **366** kwa jumla katika miezi hiyo mitatu.",1.0,1.4209335839841515,95.0,296.0
+11,"Toula alienda kwenye tanuri mikate na akanunua aina mbalimbali za vitobosho. Alinunua dazeni 3 za donati zinazogharimu $68 kwa kila dazeni, dazeni 2 za keki ndogo zinazogharimu $80 kwa kila dazeni, na dazeni 6 za keki ndogo za jibini kwa $55 kwa kila dazeni. Jumla ya gharama ilikuwa ngapi?",694,"Ili kupata jumla ya gharama, tunahitaji kuhesabu gharama ya kila aina ya vitobosho alivyovunua na kisha kujumlisha pamoja.
+
+1. **Donati:**
+   * Alinunua dazeni 3.
+   * Bei ni $68 kwa kila dazeni.
+   * Gharama = $68 \times 3 = \$204$
+
+2. **Keki ndogo:**
+   * Alinunua dazeni 2.
+   * Bei ni $80 kwa kila dazeni.
+   * Gharama = $80 \times 2 = \$160$
+
+3. **Keki ndogo za jibini:**
+   * Alinunua dazeni 6.
+   * Bei ni $55 kwa kila dazeni.
+   * Gharama = $55 \times 6 = \$330$
+
+Jumla ya gharama yote:
+$$\$204 + \$160 + \$330 = \$694$$
+
+**Jibu:**
+Jumla ya gharama ilikuwa **$694**.",1.0,1.2704078330425546,108.0,251.0
+12,"Carlos anapanda mlimau. Mti huo utagharimu $90 kuupanda. Kila mwaka utazaa limau 7, anazoweza kuuza kwa $1.5 kila moja. Gharama ya kunyunyiza maji na kulisha mti huo kila mwaka ni $3. Itachukua miaka mingapi kabla ya yeye kuanza kupata mapato kutoka kwa mlimau huo?",13,"Ili kujua itachukua miaka mingapi kabla ya Carlos kuanza kupata faida (mapato halisi) kutoka kwa mlimau wake, tunahitaji kuhesabu gharama zote na mapato ya kila mwaka.
+
+1. **Gharama ya Awali:**
+   * Kupanda mti: **$90**
+
+2. **Mapato na Gharama za Kila Mwaka:**
+   * Limau zinazozalishwa kwa mwaka: 7
+   * Bei ya mauzo kwa kila limau: $1.5
+   * Jumla ya mapato ya kila mwaka = $7 \times 1.5 = \textbf{\$10.5}$
+   * Gharama za matengenezo (maji na mbolea) kwa mwaka = $\textbf{\$3}$
+   * **Mapato halisi ya kila mwaka** = Mapato - Gharama za matengenezo = $10.5 - 3 = \textbf{\$7.5}$
+
+3. **Muda (Miaka) unaohitajika kurudisha gharama ya awali:**
+   * Ili kupata mapato (faida), jumla ya mapato halisi lazima izidi au iwe sawa na gharama ya awali ($90).
+   * Miaka = Gharama ya awali / Mapato halisi ya kila mwaka
+   * Miaka = $90 / 7.5 = \textbf{12}$
+
+**Jibu:**
+Itachukua **miaka 12** kabla ya Carlos kuanza kupata mapato (faida) kutoka kwa mlimau huo.",0.0,1.3825691250385717,102.0,354.0
+13,"Melanie ni mfanyabiashara wa nyumba kwa nyumba. Aliuza theluthi moja ya visafishaji vyake vya kuvuta uchafu katika nyumba ya kijani, 2 zaidi kwa nyumba nyekundu, na nusu ya vilivyosalia katika nyumba ya rangi ya chungwa. Iwapo Melanie amesalia na visafishaji 5 vya kuvuta uchafu, alianza na vingapi?",18,"Ili kupata idadi ya visafishaji ambavyo Melanie alianza navyo, twende nyuma kuanzia mwisho hadi mwanzo:
+
+1. **Baada ya nyumba ya rangi ya chungwa:** 
+   Melanie amesalia na visafishaji **5**. Kabla ya kuuza nusu ya vilivyosalia kwenye nyumba ya chungwa, idadi ilikuwa mara mbili ya hiyo:
+   $5 \times 2 = 10$ visafishaji.
+
+2. **Kabla ya nyumba nyekundu:** 
+   Katika nyumba nyekundu, aliuza visafishaji **2**. Hii inamaanisha kabla ya kufika hapo (akiwa ametoka nyumba ya kijani), alikuwa na:
+   $10 + 2 = 12$ visafishaji.
+
+3. **Katika nyumba ya kijani:** 
+   Katika nyumba ya kijani, aliuza **theluthi moja (1/3)** ya visafishaji vyake vyote vya mwanzo. Hii inamaanisha kuwa 12 zilizobaki zinawakilisha **theluthi mbili (2/3)** ya visafishaji vya mwanzo.
+
+   Tunaweza kukokotoa idadi ya mwanzo ($x$):
+   $$\frac{2}{3} \times x = 12$$
+   $$2x = 12 \times 3$$
+   $$2x = 36$$
+   $$x = \frac{36}{2} = 18$$
+
+**Jibu:**
+Melanie alianza na visafishaji **18** vya kuvuta uchafu.",1.0,1.5083777920808643,98.0,382.0
+14,"Katika darasa la densi lenye wanafunzi 20, 20% walijisajili katika densi ya kisasa, 25% ya waliosalia walijisajili katika densi ya jazi, na wengine waliosalia wakajisajili katika densi ya muziki wa kufoka. Ni asilimia ngapi ya wanafunzi wote walijisajili katika densi ya muziki wa kufoka?",60,"Ili kupata asilimia ya wanafunzi waliojisajili katika densi ya muziki wa kufoka (hip-hop), tufuate hatua hizi:
+
+1. **Wanafunzi wa densi ya kisasa:**
+   * 20% ya wanafunzi 20 walijisajili katika densi ya kisasa.
+   * $\frac{20}{100} \times 20 = 4$ wanafunzi.
+
+2. **Wanafunzi waliosalia baada ya densi ya kisasa:**
+   * Jumla ya wanafunzi - Wanafunzi wa densi ya kisasa = $20 - 4 = 16$ wanafunzi.
+
+3. **Wanafunzi wa densi ya jazi:**
+   * 25% ya **waliosalia** (yaani 16) walijisajili katika densi ya jazi.
+   * $\frac{25}{100} \times 16 = 4$ wanafunzi.
+
+4. **Wanafunzi wa densi ya muziki wa kufoka (waliosalia mwisho):**
+   * Wanafunzi waliosalia - Wanafunzi wa jazi = $16 - 4 = 12$ wanafunzi.
+
+5. **Kupata asilimia ya wanafunzi wa muziki wa kufoka kati ya darasa lote:**
+   * $\frac{12 (\text{wanafunzi})}{20 (\text{jumla ya wanafunzi})} \times 100\%$
+   * $= 0.6 \times 100\% = 60\%$
+
+**Jibu:**
+Asilimia ya wanafunzi wote waliojisajili katika densi ya muziki wa kufoka ni **60%**.",1.0,1.6628704159520566,107.0,405.0
+15,"Mfanyabiashara anataka kufanya chaguo la ununuzi kati ya mipango 2 ya ununuzi: mapambo ya kito yenye thamani ya $5,000 au vifaa vya eletroniki vyenye thamani ya $8,000. Mshauri wake wa kifedha anakadiria kuwa soko la mapambo ya kito litapanda hadi 2.5% huku soko la vifaa vya elektroniki litapanda hadi 1.2% ndani ya mwezi huo mmoja. Iwapo mfanyabiashara huyo anataka kuwa na faida za juu zaidi mwishoni mwa mwezi huu kwa kufanya chaguo, hii itakuwa faida ya kiasi gani?",125,"Ili kujua ni mpango gani utakaomletea mfanyabiashara faida kubwa zaidi mwishoni mwa mwezi, tunahitaji kukokotoa faida ya fedha (kiasi cha faida) kwa kila mpango kulingana na asilimia ya kupanda kwa soko iliyotajwa.
+
+**1. Mpango wa Mapambo ya Kito:**
+* Thamani ya uwekezaji: $\$5,000$
+* Kiwango cha kupanda: $2.5\%$ ($0.025$)
+* Faida inayotarajiwa = $\$5,000 \times 0.025 = \$125$
+
+**2. Mpango wa Vifaa vya Elektroniki:**
+* Thamani ya uwekezaji: $\$8,000$
+* Kiwango cha kupanda: $1.2\%$ ($0.012$)
+* Faida inayotarajiwa = $\$8,000 \times 0.012 = \$96$
+
+**Uamuzi:**
+Mfanyabiashara anataka faida za juu zaidi. 
+* Faida ya mapambo ya kito ni **$\$125$**.
+* Faida ya vifaa vya elektroniki ni **$\$96$**.
+
+Kwa hiyo, atachagua mpango wa mapambo ya kito ili kupata faida ya juu zaidi ya **$125**.
+
+**Answer:**
+Faida itakuwa **$125** (kutoka kwenye mpango wa mapambo ya kito).",1.0,1.5951475420733914,170.0,347.0
+16,"Treni mbili zimetoka San Rafael kwa wakati mmoja. Zimeanza kusafiri kwenda upande wa Magharibi, zote mbili zinaenda umbali wa maili 80. Siku inayofuata, zinasafiri kwenda upande wa Kaskazini, umbali wa maili 150. Umbali ambao treni hizo mbili zilienda kwa siku hizo mbili ni gani?",230,"Jibu: **Maili 460** (au maili 230 kwa kila treni).
+
+**Ufafanuzi:**
+* Siku ya kwanza, kila treni ilisafiri maili 80 kwenda Magharibi. (Treni 1 = 80, Treni 2 = 80)
+* Siku ya pili, kila treni ilisafiri maili 150 kwenda Kaskazini. (Treni 1 = 150, Treni 2 = 150)
+* Jumla ya umbali kwa kila treni ni maili $80 + 150 = 230$.
+* Kwa kuwa kuna treni mbili, jumla ya umbali wote waliotembea kwa siku hizo mbili ni maili $230 \times 2 = 460$.
+
+*(Kumbuka: Kama swali linamaanisha ""umbali wa mstari mmoja wa ndege"" (displacement) kutoka San Rafael hadi kituo cha mwisho, kila treni ilisafiri umbali wa maili 170 kwa kutumia kanuni ya Pythagoras: $\sqrt{80^2 + 150^2} = 170$. Lakini kwa jumla ya umbali uliosafiri barabarani, ni maili 460).*",0.0,1.4356489999918267,101.0,303.0
+17,"Jill analipwa $20 kila saa kufunza na $30 kuwa kocha wa mashabiki. Iwapo huwa anafanya kazi wiki 50 kwa mwaka, saa 35 kwa wiki kama mwalimu na saa 15 kama kocha, mshahara wake wa kila mwaka ni ngapi?",57500,"Ili kupata mshahara wa kila mwaka wa Jill, tunahitaji kuhesabu pesa anazopata kutokana na ualifunzi na ukocha kwa wiki, kisha tuzidishe na idadi ya wiki kwa mwaka.
+
+1. **Pesa za kufunza kwa wiki:**
+   * Saa za kufunza kwa wiki = 35
+   * Malipo kwa saa = $20
+   * Jumla ya wiki = $35 \times 20 = \$700$
+
+2. **Pesa za ukocha kwa wiki:**
+   * Saa za ukocha kwa wiki = 15
+   * Malipo kwa saa = $30
+   * Jumla ya wiki = $15 \times 30 = \$450$
+
+3. **Jumla ya pesa anazopata kwa wiki:**
+   * $\$700 + \$450 = \$1,150$
+
+4. **Jumla ya mshahara wa kila mwaka (kwa wiki 50):**
+   * $\$1,150 \times 50 = \$57,500$
+
+**Jibu:**
+Mshahara wake wa kila mwaka ni **$57,500**.",1.0,1.3896079170517623,75.0,277.0
+18,Claire huandaa kimanda chenye mayai 3 kila asubuhi wakati wa staftahi. Atakula dazeni ngapi za mayai baada katika wiki 4?,7,"Ili kupata jibu, tufate hatua hizi:
+
+1. **Idadi ya mayai kwa siku:** Claire hutumia mayai 3 kila asubuhi.
+2. **Idadi ya siku katika wiki 4:** Wiki 1 ina siku 7, kwa hiyo wiki 4 zina:
+   $4 \times 7 = 28$ siku.
+3. **Jumla ya mayai katika wiki 4:** 
+   $28 \text{ siku} \times 3 \text{ mayai} = 84 \text{ mayai}$.
+4. **Kubadilisha mayai kuwa dazeni:** Dazeni moja ina mayai 12. Kwa hiyo, gawanya jumla ya mayai kwa 12:
+   $84 \div 12 = 7 \text{ dazeni}$.
+
+**Answer:**
+Atakula dazeni **7** za mayai katika wiki 4.",0.0,1.1088299170369282,45.0,206.0
+19,"Marissa anatembea masafa marefu ya maili 12. Alitumia saa 1 kutembea maili 4 za kwanza, kisha saa nyingine moja kutembea maili mbili zinazofuata. Iwapo anataka kasi yake ya wastani iwe maili 4 kwa saa, anahitaji kutembea kwa kasi (katika maili kwa saa) gani kwa umbali unaosalia?",6,"Ili kupata jibu, tunaweza kutumia hatua zifuatazo za kihisabati:
+
+1. **Tafuta jumla ya muda anaohitajika kwa safari yote:**
+   * Jumla ya umbali ni maili 12.
+   * Kasi ya wastani inayohitajika ni maili 4 kwa saa.
+   * Jumla ya muda = $\frac{\text{Jumla ya umbali}}{\text{Kasi ya wastani}} = \frac{12}{4} = \text{saa 3}$.
+
+2. **Tafuta muda alioutumia tayari:**
+   * Maili 4 za kwanza: alitumia saa 1.
+   * Maili 2 zinazofuata: alitumia saa 1.
+   * Jumla ya muda uliotumika = $1 + 1 = \text{saa 2}$.
+
+3. **Tafuta muda uliobaki:**
+   * Muda uliobaki = Jumla ya muda - Muda uliotumika
+   * Muda uliobaki = $3 - 2 = \text{saa 1}$.
+
+4. **Tafuta umbali uliosalia:**
+   * Jumla ya umbali ni maili 12.
+   * Umbali aliokwisha tembea = $4 + 2 = \text{maili 6}$.
+   * Umbali uliobaki = $12 - 6 = \text{maili 6}$.
+
+5. **Hesabu kasi inayohitajika kwa umbali unaosalia:**
+   * Kasi = $\frac{\text{Umbali uliobaki}}{\text{Muda uliobaki}} = \frac{6}{1} = \text{maili 6 kwa saa}$.
+
+**Answer:**
+Anahitaji kutembea kwa kasi ya **maili 6 kwa saa** (6 mph) kwa umbali unaosalia.",1.0,1.5394789580022916,100.0,424.0
+20,"Nina lita 10 za kinywaji cha chungwa ambacho theluthi mbili zake ni maji na ningependelea kukiongeza kwenye lita 15 za kinyaji cha nanasi ambacho humusi tatu zake ni maji. Lakini ninapokimimina, nimemwaga lita moja ya kinywaji cha chungwa. Kiasi kipi cha maji kipo kwenye lita 24 zinazosalia?",15,"Ili kupata kiasi cha maji kilichopo kwenye lita 24 zinazosalia, tufanye hesabu hatua kwa hatua:
+
+**Hatua ya 1: Kujua kiasi cha maji kilichobaki kwenye kinywaji cha chungwa**
+* Hapo awali kulikuwa na lita 10 za chungwa, ambapo theluthi mbili ($\frac{2}{3}$) yake ni maji. 
+  Hii ina maana kulikuwa na: $\frac{2}{3} \times 10 = \frac{20}{3}$ lita za maji (na $\frac{10}{3}$ lita za chungwa halisi).
+* Ulipomwaga lita 1 ya kinywaji cha chungwa, ulimwaga mchanganyiko uleule (wenye maji na chungwa kwa uwiano huo).
+* Kiasi cha maji kilichomwagika ni: $\frac{2}{3} \times 1 = \frac{2}{3}$ ya lita.
+* Kiasi cha maji kilichobaki kwenye chungwa ni: 
+  $\frac{20}{3} - \frac{2}{3} = \frac{18}{3} = \mathbf{6\text{ lita}}$.
+*(Kumbuka: Kiasi cha kinywaji cha chungwa kilichobaki ni lita 9).*
+
+**Hatua ya 2: Kujua kiasi cha maji kwenye kinywaji cha nanasi**
+* Hapa kulikuwa na lita 15 za kinywaji cha nanasi, ambapo theluthi mbili ($\frac{2}{3}$) yake ni maji (kama swali lilivyoeleza ""humusi tatu zake"" kwa maana ya theluthi mbili / 2/3).
+* Kiasi cha maji kwenye nanasi ni: $\frac{2}{3} \times 15 = \mathbf{10\text{ lita}}$.
+*(Kumbuka: Kiasi cha kinywaji cha nanasi hakikumwagika, kimebakia lita 15).*
+
+**Hatua ya 3: Jumla ya maji kwenye lita 24 zinazosalia**
+* Lita 24 zinazosalia zinaundwa na lita 9 za chungwa zilizobaki na lita 15 za nanasi.
+* Jumla ya maji = (Maji yaliyobaki kwenye chungwa) + (Maji yaliyopo kwenye nanasi)
+* Jumla ya maji = $6 + 10 = \mathbf{16\text{ lita}}$.
+
+**Jibu:**
+Kuna **lita 16** za maji kwenye lita 24 zinazosalia.",0.0,2.693228582968004,110.0,619.0
+21,"Raymond na Samantha ni binamu. Raymond alizaliwa miaka 6 kabla ya Samantha. Raymond alipata mwana akiwa na umri wa miaka 23. Iwapo Samantha sasa ana umri wa miaka 31, mwana wa Raymond alizaliwa miaka mingapi iliyopita?",14,"Ili kupata jibu, tunaweza kutumia hatua zifuatazo za kihisabati:
+
+1. **Tafuta umri wa Raymond kwa sasa:**
+   * Samantha ana umri wa miaka 31 kwa sasa.
+   * Raymond alizaliwa miaka 6 *kabla* ya Samantha, ikimaanisha Raymond ni mzee kuliko Samantha kwa miaka 6.
+   * Umri wa Raymond = $31 + 6 = \mathbf{37\ years}$.
+
+2. **Tafuta umri wa mwana wa Raymond kwa sasa:**
+   * Raymond alipata mwana akiwa na umri wa miaka 23.
+   * Umri wa sasa wa Raymond ni miaka 37.
+   * Kwa hiyo, umri wa mwanawe kwa sasa = $37 - 23 = \mathbf{14\ years}$.
+
+Kwa hiyo, mwana wa Raymond alizaliwa miaka **14** iliyopita.",1.0,2.919632124947384,78.0,225.0
+22,Billy huuza santuri za DVD. Ana wateja 8 Jumanne. Wateja wake 3 wa kwanza hununua DVD moja kila mmoja. Wateja wake 2 wanaofuata hununua DVD 2 kila mmoja. Wateja wake 3 wa mwisho hawanunui DVD yoyote. Billy aliuza DVD ngapi siku ya Jumanne?,7,"Ili kupata idadi ya DVD ambazo Billy aliuza siku ya Jumanne, tunaweza kuhesabu kama ifuatavyo:
+
+1. Wateja 3 wa kwanza walinunua DVD 1 kila mmoja: 
+   $3 \times 1 = 3$ DVD.
+
+2. Wateja 2 wanaofuata walinunua DVD 2 kila mmoja: 
+   $2 \times 2 = 4$ DVD.
+
+3. Wateja 3 wa mwisho hawakununua DVD yoyote: 
+   $3 \times 0 = 0$ DVD.
+
+Sasa, jumlisha DVD zote:
+$3 + 4 + 0 = 7$
+
+Billy aliuza DVD **7** siku ya Jumanne.",1.0,1.5596751669654623,92.0,178.0
+23,Mshumaa huyeyuka kwa sentimita 2 kila saa inayowaka. Mshumaa utapungua kwa sentimita ngapi baada ya kuwaka kuanzia saa 7:00 mchana hadi saa 11:00 jioni?,8,"Ili kupata jibu, tunahitaji kufuata hatua hizi:
+
+1. **Tafuta muda uliopita kuanzia saa 7:00 mchana hadi saa 11:00 jioni:**
+   Saa 11:00 - Saa 7:00 = **Saa 4**.
+
+2. **Zidisha idadi ya saa na kiwango cha kuyeyuka kwa kila saa:**
+   Mshumaa huyeyuka kwa sentimita 2 kwa kila saa.
+   Saa 4 × sentimita 2 kwa saa = **sentimita 8**.
+
+**Jibu:**
+Mshumaa utapungua kwa **sentimita 8**.",1.0,0.7613755420316011,68.0,164.0
+24,Kyle alinunua kitabu kilichonunuliwa zaidi mwaka jana kwa $19.50. Hii ni baada ya kupokea kipunguzo cha 25% ya bei ya asili. Bei asili ya kitabu hicho ilikuwa ngapi?,26,"Ili kupata bei asili ya kitabu hicho, tunaweza kutumia hesabu ya asilimia.
+
+1. Kyle alipokea kipunguzo cha 25%, kumaanisha alilipa **75%** ya bei ya asili (100% - 25% = 75%).
+2. Bei hiyo ya 75% ni sawa na $19.50.
+
+Tunaweza kuandika hivi:
+$0.75 \times \text{Bei Asili} = 19.50$
+
+Ili kupata bei asili, gawanya $19.50 kwa 0.75:
+$$\text{Bei Asili} = \frac{19.50}{0.75}$$
+$$\text{Bei Asili} = 26$$
+
+Answer: Bei asili ya kitabu hicho ilikuwa **$26.00**.",0.0,0.9640464169206098,65.0,205.0
+25,"Marie aliagiza chakula kimoja cha kuku kinachogharimu $12, pakiti 5 za maziwa zinazogharimu $3 kila moja, tufaha 4 zinazogharimu $1.50 kila moja, na maboksi mengine ya pizza. Marie alilipa jumla ya $50. Marie aliagiza maboksi mangapi ya pizza ikiwa kila boksi linagharimu $8.50?",2,"Ili kupata idadi ya maboksi ya pizza ambayo Marie aliagiza, tunaweza kufanya hesabu ya hatua kwa hatua kama ifuatavyo:
+
+1. **Gharama ya Kuku:**
+   Chakula 1 cha kuku = $12
+
+2. **Gharama ya Maziwa:**
+   Pakiti 5 za maziwa × $3 kila moja = $15
+
+3. **Gharama ya Tufaha:**
+   Tufaha 4 × $1.50 kila moja = $6
+
+4. **Jumla ya gharama ya vitu hivyo (bila pizza):**
+   $12 (kuku) + $15 (maziwa) + $6 (tufaha) = $33
+
+5. **Kiasi kilichobaki kwa ajili ya pizza:**
+   Jumla ya pesa alizolipa Marie ni $50.
+   $50 - $33 = $17
+
+6. **Idadi ya maboksi ya pizza:**
+   Kila boksi linagharimu $8.50.
+   $17 ÷ $8.50 = 2
+
+**Jibu:**
+Marie aliagiza maboksi **2** ya pizza.",1.0,1.2360762919997796,107.0,277.0
+26,"Mishka alinunua jozi 3 za kaptura, jozi 3 za suruali, na jozi 3 za viatu. Jozi moja ya kaptura ni $16.50. Jozi moja ya suruali ni $22.50 na jozi moja ya viatu ni $42. Mishka alitumia dola ngapi kununua bidhaa zote za mavazi alizonunua?",243,"Ili kupata jumla ya pesa ambazo Mishka alitumia, tunahitaji kuhesabu gharama ya kila aina ya bidhaa aliyonunua na kisha kujumlisha pamoja.
+
+1. **Gharama ya Kaptura:**
+   * Alinunua jozi 3 na kila moja ni $16.50.
+   * $16.50 \times 3 = \$49.50$
+
+2. **Gharama ya Suruali:**
+   * Alinunua jozi 3 na kila moja ni $22.50.
+   * $22.50 \times 3 = \$67.50$
+
+3. **Gharama ya Viatu:**
+   * Alinunua jozi 3 na kila moja ni $42.
+   * $42 \times 3 = \$126.00$
+
+4. **Jumla ya Pesa Zilizotumika:**
+   * $\$49.50 + \$67.50 + \$126.00 = \$243.00$
+
+**Jibu:**
+Mishka alitumia **$243** kununua bidhaa zote za mavazi.",1.0,1.3231181659502909,99.0,279.0
+27,"Cynthia hukula kipande kimoja cha aiskrimu kila usiku. Yeye hununua katoni za aiskrimu zilizo na vipande 15 vya aiskrimu kwa kila katoni kwa bei ya $4.00 kwa kila katoni. Baada ya siku 60, atakuwa ametumia pesa ngapi kwenye aiskrimu?",16,"Ili kupata juzi sahihi, tunaweza kufuata hatua hizi:
+
+1. **Hesabu jumla ya vipande vya aiskrimu alivyokula kwa siku 60:**
+   Kwa kuwa anakula kipande 1 kila usiku, katika siku 60 atakula:
+   $60 \times 1 = 60$ vipande.
+
+2. **Hesabu idadi ya katoni alizonunua:**
+   Kila katoni ina vipande 15. Ili kujua katoni ngapi alihitaji kwa vipande 60:
+   $60 \div 15 = 4$ katoni.
+
+3. **Hesabu jumla ya pesa alizotumia:**
+   Kila katoni inauzwa kwa $4.00, na amenunua katoni 4:
+   $4 \times \$4.00 = \$16.00$.
+
+**Jibu:**
+Atakuwa ametumia **$16.00**.",0.0,1.617055874899961,87.0,225.0
+28,Henry alisimama mara mbili wakati wa safari yake ya maili 60 kwa baiskeli. Alisimama mara ya kwanza baada ya maili 20. Alisimama mara ya pili akiwa amebakisha maili 15 ili amalize safari hiyo. Alisafiri maili ngapi kati ya kusimama mara ya kwanza na ya pili?,25,"Ili kupata jibu, tunaweza kufuata hatua hizi:
+
+1. **Urefu wa safari yote:** Maili 60.
+2. **Mahali aliposimama mara ya kwanza:** Baada ya kusafiri maili 20 kutoka mwanzo.
+3. **Mahali aliposimama mara ya pili:** Alibakisha maili 15 kufika mwisho. Hii inamaanisha alikuwa amesafiri maili 45 kutoka mwanzo ($60 - 15 = 45$).
+
+Ili kujua al ‘safiri maili ngapi kati ya kituo cha kwanza na cha pili, tunatoa umbali wa kituo cha kwanza kutoka kwenye kituo cha pili:
+* Maili 45 (kituo cha pili) - Maili 20 (kituo cha kwanza) = **Maili 25**.
+
+**Jibu:**
+Alisafiri maili **25** kati ya kusimama mara ya kwanza na ya pili.",1.0,1.3245213750051335,89.0,232.0
+29,"Gloria ananunua anapokutana na jozi ya mabuti inayotoshea bajeti yake ya kiatu. Hata hivyo, ni lazima achague kati ya mabuti hayo na jozi mbili za viatu vyenye visigino vilivyoinuka ambazo kwa pamoja gharama yao ni chini ya gharama ya mabuti kwa dola tano. Iwapo jozi moja ya viatu vyenye visigino vilivyoinuka inagharimu $33 na jozi hiyo nyingine bei yake ni mara mbili ya jozi ya kwanza, bei ya mabuti ni dola ngapi?",104,"Ili kupata bei ya mabuti, tunaweza kufuata hatua hizi za kihesabu:
+
+1. **Gharama ya jozi ya kwanza ya viatu vyenye visigino vilivyoinuka:**
+   * $33$
+
+2. **Gharama ya jozi ya pili ya viatu vyenye visigino vilivyoinuka:**
+   * Bei ni mara mbili ya jozi ya kwanza = $33 \times 2 = \$66$
+
+3. **Jumla ya gharama ya jozi zote mbili za viatu vyenye visigino vilivyoinuka:**
+   * $33 + 66 = \$99$
+
+4. **Gharama ya mabuti:**
+   * Swali linasema kuwa jozi hizi mbili kwa pamoja zina gharama iliyo **chini ya gharama ya mabuti kwa dola tano** (Hii inamaanisha mabuti yanagharimu dola tano zaidi ya jumla ya viatu hivyo viwili).
+   * Bei ya mabuti = $99 + 5 = \$104$
+
+**Jibu:**
+Bei ya mabuti ni **dola 104** ($104).",1.0,1.291584249935113,137.0,270.0
+30,"Umri wa Darrel na Allen upo katika uwiano wa 7:11. Iwapo jumla ya umri wao wa sasa ni miaka 162, piga hesabu ya umri wa Allen miaka 10 ijayo kutoka sasa.",109,"Ili kupata umri wa Allen miaka 10 ijayo, tunahitaji kufuata hatua zifuatazo za kihesabu:
+
+1. **Weka uwiano katika mfumo wa namba zenye kigeugeu (kwa mfano, $x$):**
+   * Umri wa Darrel = $7x$
+   * Umri wa Allen = $11x$
+
+2. **Tumia taarifa ya jumla ya umri wao wa sasa:**
+   $$\text{Jumla ya umri} = 7x + 11x = 162$$
+   $$18x = 162$$
+
+3. **Tafuta thamani ya $x$:**
+   $$x = \frac{162}{18}$$
+   $$x = 9$$
+
+4. **Hesabu umri wa sasa wa Allen:**
+   * Umri wa Allen = $11x = 11 \times 9 = 99$ miaka.
+
+5. **Hesabu umri wa Allen miaka 10 ijayo:**
+   $$\text{Umri miaka 10 ijayo} = 99 + 10 = 109$$
+
+**Jibu:**
+Umri wa Allen miaka 10 ijayo utakuwa **miaka 109**.",1.0,1.2663723330479115,66.0,303.0
+31,Gunter anajaribu kuhesabu peremende zilizo kwenye chupa kubwa. Anawauliza marafiki zake kuwa wanadhani peremende ngapi zipo kwenye chupa hiyo kubwa. Mmoja anasema 80. Mwingine anasema 20 zaidi ya nusu ya ile wa kwanza alisema. Wa tatu anasema 25% zaidi ya wa kwanza. Wastani ya kisio lao ni ngapi?,80,"Ili kupata wastani wa makisio yao, kwanza tunapaswa kujua namba ya peremende zilizotajwa na kila rafiki mmoja baada ya mwingine:
+
+1. **Rafiki wa kwanza:** 
+   Anasema **80**.
+
+2. **Rafiki wa pili:** 
+   Anasema ""20 zaidi ya nusu ya ile wa kwanza alisema.""
+   * Nusu ya 80 = $80 \div 2 = 40$
+   * 20 zaidi ya 40 = $40 + 20 =$ **60**.
+
+3. **Rafiki wa tatu:** 
+   Anasema ""25% zaidi ya wa kwanza.""
+   * 25% ya 80 = $0.25 \times 80 = 20$
+   * 20 zaidi ya 80 = $80 + 20 =$ **100**.
+
+Sasa, tuna makisio matatu: **80, 60, na 100**.
+
+Ili kupata **wastani**, tunajumlisha haya makisio yote kisha tunawagawa kwa idadi yao (ambayo ni 3):
+* Jumla = $80 + 60 + 100 = 240$
+* Wastani = $240 \div 3 = 80$
+
+**Answer:**
+Wastani wa kisio lao ni **80**.",1.0,1.4291826660046354,106.0,331.0
+32,John hutunza mbwa 10. Kila mbwa humchukua saa .5 kwa siku kutembeza na kushughulikia. Huwa anatumia saa ngapi kwa wiki kuwatunza mbwa hao?,35,"Ili kupata idadi ya saa ambazo John hutumia kwa wiki, tunaweza kufanya mahesabu yafuatayo:
+
+1. **Saa kwa mbwa mmoja kwa siku:** Saa 0.5 (nusu saa).
+2. **Jumla ya saa kwa siku kwa mbwa wote 10:** 
+   $$\text{Mbwa 10} \times \text{saa } 0.5 = \text{saa } 5\text{ kwa siku}$$
+
+3. **Jumla ya saa kwa wiki (siku 7):**
+   $$\text{Saa } 5\text{ kwa siku} \times 7\text{ siku} = \text{saa } 35\text{ kwa wiki}$$
+
+Jibu ni: **Saa 35**",1.0,1.1694153749849647,56.0,180.0
+33,Gretchen ana sarafu 110. Kuna sarafu 30 za dhahabu zaidi ya sarafu za fedha. Gretchen ana sarafu ngapi za dhahabu?,70,"Ili kupata idadi ya sarafu za dhahabu, tunaweza kutumia mfumo wa milinganyo ya hisabati:
+
+Wacha $f$ iwe idadi ya sarafu za fedha, na $d$ iwe idadi ya sarafu za dhahabu.
+
+1. Jumla ya sarafu ni 110:
+   $$f + d = 110$$
+
+2. Kuna sarafu 30 za dhahabu zaidi ya sarafu za fedha:
+   $$d = f + 30$$ (ambayo pia inaweza kuandikwa kama $f = d - 30$)
+
+Tunaweza kubadilisha $f$ katika mlinganyo wa kwanza:
+$$(d - 30) + d = 110$$
+$$2d - 30 = 110$$
+$$2d = 110 + 30$$
+$$2d = 140$$
+$$d = \frac{140}{2}$$
+$$d = 70$$
+
+Gretchen ana sarafu **70** za dhahabu.",1.0,1.315797375049442,45.0,250.0
+34,"Siobhan ana vito 2 chache zaidi ya vya Aaron. Aaron ana vito 5 zaidi ya nusu ya vito vya Raymond. Ikiwa Raymond ana vito 40, Siobhan ana vito vingapi?",23,"Ili kupata idadi ya vito ambavyo Siobhan anavyo, tunahitaji kufanya hesabu kwa hatua kuanzia kwa Raymond:
+
+1. **Vito vya Raymond:** 40
+2. **Vito vya Aaron:** Aaron ana vito 5 zaidi ya nusu ya vito vya Raymond.
+   - Nusu ya vito vya Raymond = $40 \div 2 = 20$
+   - Vito vya Aaron = $20 + 5 = 25$
+
+3. **Vito vya Siobhan:** Siobhan ana vito 2 vichache zaidi ya vya Aaron.
+   - Vito vya Siobhan = $25 - 2 = 23$
+
+Answer: Siobhan ana vito **23**.",1.0,1.0904182499507442,57.0,172.0
+35,"Mike anacheza tenisi kwa dakika 40. Katika dakika 20 za kwanza, anafunga alama 4. Katika dakika 20 za pili, anafunga alama 25% zaidi. Alifunga jumla ya alama ngapi?",9,"Ili kupata jumla ya alama ambazo Mike alifunga, tunahitaji kuhesabu alama za kila kipindi cha dakika 20:
+
+1. **Katika dakika 20 za kwanza:** 
+   * Alama = 4
+
+2. **Katika dakika 20 za pili:** 
+   * Alifunga alama 25% zaidi ya dakika 20 za kwanza.
+   * 25% ya alama 4 = $\frac{25}{100} \times 4 = 1$
+   * Kwa hiyo, katika dakika 20 za pili alifunga: $4 + 1 = 5$ alama.
+
+3. **Jumla ya alama zote:**
+   * Alama za kipindi cha kwanza + Alama za kipindi cha pili
+   * $4 + 5 = 9$
+
+**Jibu:**
+Mike alifunga jumla ya alama **9**.",1.0,1.1951916670659557,68.0,215.0
+36,Terry hukunywa maziwa 2 ya mtindi. Kwa sasa kuna ofa ya maziwa 4 ya mtindi kwa $5.00. Huwa anatumia pesa ngapi kununua maziwa ya mtindi kwa kipindi cha siku 30?,75,"Ili kupata jibu, tunaweza kufuata hatua hizi:
+
+1. **Hesabu jumla ya maziwa ya mtindi Terry anayokunywa kwa siku 30:**
+   Terry hukunywa maziwa 2 kwa siku.
+   Kwa siku 30: $2 \times 30 = 60$ ya maziwa ya mtindi.
+
+2. **Gundua ni mara ngapi ananunua ofa hiyo ya 4 kwa $5.00:**
+   Jumla ya maziwa ni 60, na kila ofa ina maziwa 4.
+   $60 \div 4 = 15$ (anahitaji kuchukua ofa hiyo mara 15).
+
+3. **Hesabu gharama ya jumla:**
+   Kila ofa inagharimu $5.00, na anafanya hivyo mara 15.
+   $15 \times \$5.00 = \$75.00$
+
+**Answer:**
+Terry anatumia **$75.00** kununua maziwa ya mtindi kwa kipindi cha siku 30.",0.0,1.273083458072506,68.0,261.0
+37,John anapanga kuuza wanasesere wake wote na kutumia pesa hizo kununua michezo ya video. Ana seti 13 za lego na anaziuza kwa $15 kwa kila seti. Anafanikiwa kununua michezo 8 ya video kwa $20 kila moja na kusalia na $5. Bado ana seti ngapi za lego?,2,"Ili kupata jibu sahihi, hebu tuhesabu hatua kwa hatua:
+
+1. **Hesabu jumla ya pesa alizotumia kununua michezo ya video na pesa alizobaki nazo:**
+   * Alinunua michezo 8 ya video kwa $20 kila moja: 
+     $8 \times 20 = \$160$
+   * Akabaki na $5:
+     $\$160 + \$5 = \$165$ (Hii ndiyo jumla ya pesa alizopata kutokana na mauzo ya seti za lego).
+
+2. **Hesabu ni seti ngapi za lego aliuza ili kupata hiyo $165:**
+   * Kila seti ya lego iliuzwa kwa $15:
+     $\$165 \div \$15 = 11$ seti.
+
+3. **Hesabu seti za lego alizobaki nazo:**
+   * Alikuwa na jumla ya seti 13 za lego na akauza seti 11:
+     $13 - 11 = 2$
+
+**Jibu:**
+Bado ana seti **2** za lego.",1.0,1.3204736249754205,90.0,264.0
+38,John hukimbia maili 60 kwa wiki. Huwa anakimbia siku 3 kwa wiki. Huwa anakimbia saa 3 siku ya kwanza na nusu ya kiasi hicho kwa siku nyingine mbili anazokimbia. Huwa anakimbia kwa kasi gani?,10,"Ili kupata kasi ambayo John hukimbia, tunahitaji kugawanya jumla ya umbali aliokimbia kwa jumla ya muda aliotumia kukimbia.
+
+1. **Tafuta jumla ya saa alizokimbia kwa wiki:**
+   - Siku ya kwanza alikimbia: Saa 3
+   - Siku ya pili alikimbia: Nusu ya saa 3 = Saa $1.5$ (au $1\frac{1}{2}$)
+   - Siku ya tatu alikimbia: Nusu ya saa 3 = Saa $1.5$ (au $1\frac{1}{2}$)
+   - Jumla ya muda = $3 + 1.5 + 1.5 = \text{Saa 6}$
+
+2. **Tafuta kasi yake (Maili kwa Saa):**
+   - Jumla ya umbali = Maili 60
+   - Jumla ya muda = Saa 6
+   - $\text{Kasi} = \frac{\text{Umbali}}{\text{Muda}} = \frac{60}{6} = 10$
+
+**Jibu:**
+John hukimbia kwa kasi ya **maili 10 kwa saa (mph)**.",1.0,1.4286808330798522,72.0,282.0
+39,"Dana anaweza kukimbia kwa kiwango cha kasi ambayo ni mara nne zaidi ya anavyoweza kutembea, lakini anaweza kuruka kwa kiwango cha kasi ambayo ni nusu ya kasi yake ya kukimbia. Iwapo anaweza kuruka maili 3 kwa saa, anaweza kusafiri maili ngapi kwa saa sita iwapo anatumia theluthi moja ya saa kukimbia na theluthi mbili ya saa kutembea?",18,"Ili kupata jibu, tunahitaji kufanya mahesabu yafuatayo hatua kwa hatua:
+
+1. **Kutafuta kasi ya kukimbia ya Dana:**
+   * Kasi ya kuruka ni maili 3 kwa saa, na ni nusu ya kasi yake ya kukimbia.
+   * Hii inamaanisha kasi ya kukimbia ni mara mbili ya kasi ya kuruka: 
+     $3 \times 2 = 6$ maili kwa saa.
+
+2. **Kutafuta kasi ya kutembea ya Dana:**
+   * Dana anaweza kukimbia kwa kasi ambayo ni mara nne zaidi ya anavyoweza kutembea.
+   * Hii inamaanisha kasi ya kutembea ni robo ya kasi yake ya kukimbia: 
+     $6 \div 4 = 1.5$ maili kwa saa.
+
+3. **Kutafuta umbali alioupatikana kwa kutumia muda uliotolewa (saa 6):**
+   * Anatumia **theluthi moja ya saa** (ambayo ni $\frac{1}{3} \times 6 = \text{saa } 2$) kukimbia.
+   * Anatumia **theluthi mbili ya saa** (ambayo ni $\frac{2}{3} \times 6 = \text{saa } 4$) kutembea.
+
+4. **Hesabu ya umbali uliosafiriwa:**
+   * Umbali wa kukimbia = Kasi ya kukimbia $\times$ Muda wa kukimbia = $6 \text{ maili/saa} \times 2 \text{ saa} = 12 \text{ maili}$.
+   * Umbali wa kutembea = Kasi ya kutembea $\times$ Muda wa kutembea = $1.5 \text{ maili/saa} \times 4 \text{ saa} = 6 \text{ maili}$.
+
+5. **Jumla ya umbali:**
+   * $12 \text{ maili} + 6 \text{ maili} = 18 \text{ maili}$.
+
+**Answer:**
+Dana anaweza kusafiri jumla ya maili **18**.",1.0,2.0394867080030963,109.0,496.0
+40,"iPhone ya Brandon ni ya zamani mara nne zaidi ya iPhone ya Ben. iPhone ya Ben ni ya zamani mara mbili zaidi ya iPhone ya Suzy. Iwapo iPhone ya Suzy imekaa mwaka 1, iPhone ya Brandon imekaa kwa miaka mingapi?",8,"Ili kupata jibu, tunaweza kukokotoa umri wa kila iPhone hatua kwa hatua kuanzia kwa Suzy:
+
+1. **iPhone ya Suzy:** Imekaa mwaka **1**.
+2. **iPhone ya Ben:** Ni ya zamani mara mbili zaidi ya ya Suzy. 
+   * Miaka ya Ben = $1 \times 2 = \text{miaka } 2$.
+3. **iPhone ya Brandon:** Ni ya zamani mara nne zaidi ya ya Ben. 
+   * Miaka ya Brandon = $2 \times 4 = \text{miaka } 8$.
+
+Answer: **miaka 8**",1.0,1.0200389170786366,63.0,143.0
+41,"Zimwi mkubwa, Perg, alikaa sehemu ya juu zaidi ya mlima Farbo, akiwa na hasira zaidi kwa kitu chochote ndani ya umbali wa futi 1000. Polly aliweza kutupa mkuki wa dhahabu, silaha pekee inayojulikana inayoweza kumfikia zimwi huyo, kwa umbali wa futi 400, vizuri ndani ya ufikiaji wa miale ya zimwi. Lakini Polly aliposhikilia johari, aliweza kutupa mkuki huo mara tatu zaidi ya umbali wa wakati ambapo hajashikilia johari. Akishikilia johari, ni umbali gani zaidi usioweza kufikiwa na miale ya zimwi ambao Polly angesimama na bado kuweza kumgonga zimwi huyo kwa mkuki wa dhahabu?",200,"Ili kupata jibu, tufuate hatua hizi kwa hesabu:
+
+1. **Uwezo wa kawaida wa Polly:** Polly anaweza kutupa mkuki kwa umbali wa futi 400 bila johari.
+2. **Uwezo wa Polly akiwa na johari:** Akiwa ameshikilia johari, anaweza kutupa mkuki mara tatu zaidi ya uwezo wake wa kawaida:
+   $$\text{Umbali} = 400 \text{ futi} \times 3 = 1200 \text{ futi}$$
+3. **Upeo wa miale ya zimwi:** Zimwi (Perg) ana hasira kwa kila kitu kilicho ndani ya umbali wa futi 1000. Hiyo ina maana miale yake au eneo lake la hatari linafika hadi futi 1000 kutoka kwenye mlima.
+4. **Kupata umbali zaidi usioweza kufikiwa na miale ya zimwi:** Polly anaweza kurusha mkuki hadi umbali wa futi 1200. Ili asisimame ndani ya eneo la hatari la zimwi (futi 1000), anapaswa kusimama nje kidogo ya mstari huo wa futi 1000 lakini bado aweze kumfikia. 
+
+Hata hivyo, swali linasema: *""ni umbali gani zaidi usioweza kufikiwa na miale ya zimwi ambao Polly angesimama na bado kuweza kumgonga zimwi huyo?""* 
+Hii inamaanisha umbali wa ziada nje ya eneo la hatari (futi 1000) ambapo bado mkuki unaweza kufika (futi 1200):
+$$1200 \text{ futi (uwezo wa mkuki)} - 1000 \text{ futi (eneo la miale ya zimwi)} = 200 \text{ futi}$$
+
+**Jibu:**
+Futi 200",1.0,1.8299902500584722,194.0,453.0
+42,"Bibiye Jones alioka keki 5 za tufaha kwa ajili ya chamcha ya afisa wa kuzima moto. Alikata kila keki kwa vipande 8 na kupanga keki tano kwenye meza ya chakula cha kujipakulia ili wageni waweze kujipakulia. Mwishoni mwa jioni, baada ya wageni kuchukua na kula vipande vyao vya keki, kulikuwa na vipande 14 vya keki ambavyo vilikuwa vimesalia. Wageni walikula vipande vingapi?",26,"Ili kupata jibu, tunahitaji kufanya hesabu ifuatayo:
+
+1. **Tafuta jumla ya vipande vya keki vyote vilivyooka:**
+   * Bibiye Jones alioka keki 5.
+   * Kila keki ilikatwa vipande 8.
+   * Jumla ya vipande = $5 \times 8 = 40$ vya vipande.
+
+2. **Ondoa vipande vilivyobaki ili kupata vilivyoliwa:**
+   * Jumla ya vipande vilivyokuwapo: 40
+   * Vipande vilivyobaki mwishoni: 14
+   * Vipande vilivyoliwa = $40 - 14 = 26$
+
+Wageni walikula vipande **26** vya keki.",1.0,1.0581200410379097,128.0,184.0
+43,"Kulingana na maelezo yake ya lishe, mfuko wa chipsi una kalori 250 kwa kila sehemu iliyopakuliwa. Iwapo mfuko wa gramu 300 una sehemu 5 za kupakuliwa, unaweza kula gramu ngapi iwapo lengo lako la kalori kila siku ni 2000 na tayari umekula kalori 1800?",48,"Ili kujua unaweza kula gramu ngapi, tunaweza kufuata hatua hizi:
+
+1. **Hesabu kalori zilizobaki:**
+   Lengo lako la kila siku ni kalori 2000 na tayari umekula kalori 1800.
+   Kalori zilizobaki = $2000 - 1800 = \text{kalori 200}$.
+
+2. **Tafuta kalori kwa kila gramu ya chipsi:**
+   * Mfuko mzima una uzito wa gramu 300 na una sehemu 5 za kupakuliwa.
+   * Kila sehemu ina kalori 250, ikimaanisha mfuko mzima una: 
+     $5 \times 250 = \text{kalori 1250}$ kwa gramu 300.
+   * Hii inamaanisha kila gramu 1 ya chipsi ina: 
+     $1250 \div 300 = 4.166$ kalori kwa gramu (au gramu 300 / kalori 1250 = gramu 0.24 kwa kila kalori).
+
+3. **Hesabu kiwango cha gramu unazoweza kula kwa kalori 200 zilizobaki:**
+   * Gramu kwa kila kalori = $300 \text{ gramu} \div 1250 \text{ kalori} = 0.24 \text{ gramu kwa kalori}$.
+   * Gramu unazoweza kula = $200 \text{ kalori} \times 0.24 \text{ gramu/kalori} = \text{gramu 48}$.
+
+*(Njia nyingine ya haraka: Kalori 200 ni sawa na sehemu ya 0.8 ya pakiti [200/250], na 0.8 ya gramu 300 ni gramu 48).*
+
+**Jibu:**
+Unaweza kula **gramu 48** za chipsi.",1.0,1.7902512919390574,100.0,475.0
+44,"Charlie anataka kuuza mishumaa ya nta ya nyuki. Kwa kila pauni ya nta ya nyuki, anaweza kutengeneza mishumaa 10. Pauni moja ya nta ya nyuki na tambi zote zinagharimu $10.00. Akiuza kila mshumaa kwa $2.00 kwa kila moja, jumla ya faida yake akitengeneza na kuuza mishumaa 20 itakuwa ngapi?",20,"Ili kupata jumla ya faida ya Charlie, tunaweza kufuata hatua hizi:
+
+1. **Hesabu kiasi cha nta kinachohitajika:**
+   Charlie anataka kutengeneza mishumaa 20. Kwa kuwa pauni moja inatengeneza mishumaa 10, atahitaji:
+   $20 \div 10 = \text{pauni 2 za nta.}$
+
+2. **Hesabu gharama ya jumla:**
+   Kila pauni ya nta na tambi zinagharimu $10.00. Kwa pauni 2, gharama itakuwa:
+   $2 \times \$10.00 = \$20.00.$
+
+3. **Hesabu mapato ya mauzo:**
+   Charlie anauza kila mshumaa kwa $2.00, na anauza mishumaa 20. Jumla ya mapato yatakuwa:
+   $20 \times \$2.00 = \$40.00.$
+
+4. **Hesabu faida:**
+   Faida ni jumla ya mapato ukiondoa gharama ya uzalishaji:
+   $\$40.00 \text{ (Mapato)} - \$20.00 \text{ (Gharama)} = \$20.00.$
+
+Jumla ya faida yake itakuwa **$20.00**.",0.0,1.5264267090242356,110.0,316.0
+45,"Meredith ni mwanablogu huria ambaye huandika kuhusu mada za afya na kuwasilishia wateja kila siku kama kazi yake ya muda wote. Makala ya blogu huchukua wastani ya saa 4 kuyafanyia utafiti na kuandika. Wiki iliyopita, aliandika makala 5 Jumatatu na Jumanne akaandika makala mara 2/5 zaidi siku ya Jumatatu. Jumatano, aliandika makala mara mbili ya zaidi ya aliyoandika Jumanne. Piga hesabu ya jumla ya saa alitumia kuandika makala katika siku hizo tatu.",104,"Ili kupata jumla ya saa ambazo Meredith alitumia kuandika makala katika siku hizo tatu (Jumatatu, Jumanne, na Jumatano), tunahitaji kwanza kujua idadi ya makala aliyoandika kila siku, na kisha tuzidishe kwa saa 4 ambazo ni muda wa kutayarisha makala moja.
+
+**Hatua ya 1: Tafuta idadi ya makala kwa kila siku**
+* **Jumatatu:** Aliuandika makala **5**.
+* **Jumanne:** Aliandika makala mara $\frac{2}{5}$ zaidi ya aliyoandika Jumatatu. 
+  * Ongezeko = $\frac{2}{5} \times 5 = 2$
+  * Jumla ya Jumanne = $5 + 2 =$ **makala 7**.
+* **Jumatano:** Aliandika makala mara mbili ya aliyoandika Jumanne.
+  * Jumla ya Jumatano = $2 \times 7 =$ **makala 14**.
+
+**Hatua ya 2: Hesabu jumla ya makala alizoandika kwa siku zote tatu**
+* Jumla ya makala = (Makala za Jumatatu) + (Makala za Jumanne) + (Makala za Jumatano)
+* Jumla ya makala = $5 + 7 + 14 = 26$ makala.
+
+**Hatua ya 3: Hesabu jumla ya saa alizotumia**
+* Kila makala huchukua saa 4.
+* Jumla ya saa = $26 \text{ makala} \times 4 \text{ saa} = 104 \text{ saa}$.
+
+**Jibu:**
+Jumla ya saa alizotumia Meredith kuandika makala katika siku hizo tatu ni **saa 104**.",1.0,1.6642749999882653,151.0,416.0
+46,"Candice aliweka karatasi 80 zenye vibandiko kwenye pochi lake kabla ya kuondoka kwenda kazini katika duka lake la kahawa. Akiwa njiani, alisimama katika duka na kununua kifurushi cha karatasi zenye Kibandiko; Akiwa kazini, aliweka katarasi moja yenye kibandiko kwenye vikombe 220 tofauti vya kahawa. Iwapo alikuwa amesalia na karatasi 23 zenye vibandiko kwa jumla, karatasi ngapi zenye vibandiko zilikuwa katika kifurushi alichonunua?",163,"Ili kupata idadi ya karatasi zenye vibandiko ambazo Candice alinunua kwenye duka, tunaweza kutumia hesabu ya msingi.
+
+Hapa kuna hatua za kufuata:
+
+1. **Idadi ya awali aliyokuwa nayo:** 80
+2. **Idadi aliyoweka kwenye vikombe vya kahawa:** 220
+3. **Idadi iliyobaki mwishoni:** 23
+
+Hebu tuweke hili katika mlinganyo. Tuseme idadi ya karatasi alizonunua ni $x$.
+
+$$\text{Karatasi za awali} + \text{Karatasi alizonunua} - \text{Karatasi alizotumia} = \text{Karatasi zilizobaki}$$
+
+$$80 + x - 220 = 23$$
+
+Kwanza, unganisha namba $80$ na $-220$:
+$$-140 + x = 23$$
+
+Kisha, ongeza $140$ upande wote ili kupata $x$:
+$$x = 23 + 140$$
+$$x = 163$$
+
+**Jibu:**
+Karatasi zenye vibandiko zilizokuwa katika kifurushi alichonunua zilikuwa **163**.",1.0,2.2071865419857204,143.0,301.0
+47,John ananunua tai nyekundu mara mbili zaidi ya tai za buluu. Bei ya tai nyekundu ni 50% zaidi ya bei ya tai za buluu. Alitumia $200 kununua tai za buluu ambazo zinauzwa $40 kila moja. Alitumia pesa ngapi kununua tai?,800,"Ili kupata jumla ya pesa ambazo John alitumia kununua tai zote (za buluu na nyekundu), tunahitaji kufanya mahesabu yafuatayo:
+
+**1. Tafuta idadi ya tai za buluu alizonunua:**
+* Jumla ya pesa alizotumia kwa tai za buluu = $200
+* Bei ya tai moja ya buluu = $40
+* Idadi ya tai za buluu = $\frac{200}{40} = 5$ tai za buluu.
+
+**2. Tafuta idadi ya tai nyekundu alizonunua:**
+* John ananunua tai nyekundu mara mbili zaidi ya tai za buluu.
+* Idadi ya tai nyekundu = $5 \times 2 = 10$ tai nyekundu.
+
+**3. Tafuta bei ya tai moja nyekundu:**
+* Bei ya tai nyekundu ni 50% zaidi ya bei ya tai za buluu.
+* Bei ya tai ya buluu = $40$
+* 50% ya $40$ ni $20$ ($0.50 \times 40$).
+* Kwa hiyo, bei ya tai moja nyekundu = $40 + 20 = $60$.
+
+**4. Tafuta jumla ya pesa alizotumia kwa tai nyekundu:**
+* Idadi ya tai nyekundu = 10
+* Bei ya tai moja nyekundu = $60
+* Pesa zilizotumika kwa tai nyekundu = $10 \times 60 = $600$.
+
+**5. Tafuta jumla ya pesa zote alizotumia kununua tai:**
+* Pesa zilizotumika kwa tai za buluu = $200
+* Pesa zilizotumika kwa tai nyekundu = $600
+* Jumla kuu = $200 + 600 = $800$.
+
+**Jibu:**
+John alitumia **$800** kununua tai zote.",1.0,1.7649330840213224,82.0,463.0
+48,Tracy alitumia kipande cha waya wenye urefu wa futi 4 kushikilia mimea ya nyanya kwenye shamba. Waya huo ulikatwa katika vipande vyenye urefu wa inchi 6. Alipata vipande vingapi?,8,"Ili kupata idadi ya vipande alivyopata, tunahitaji kwanza kulinganisha vipimo viwili (futi na inchi):
+
+1. Tunajua kuwa futi 1 ina inchi 12.
+2. Kwa hiyo, urefu wa waya wote katika inchi ni: 
+   futi 4 × inchi 12 kwa kila futi = inchi 48.
+
+3. Kisha, gawanya urefu wote wa waya kwa urefu wa kila kipande alichokata:
+   inchi 48 ÷ inchi 6 = 8.
+
+**Jibu:**
+Alipata vipande **8**.",1.0,1.057534166960977,67.0,153.0
+49,"Richard anaishi katika jengo la ghorofa lenye orofa 15. Kila orofa lina nyumba 8, na 3/4 ya jengo hilo linamilikiwa. Jumla ya idadi ya nyumba ambazo hazijamilikiwa katika jengo hilo ni ngapi?",30,"Ili kupata idadi ya nyumba ambazo hazijamilikiwa katika jengo hilo, tunaweza kufuata hatua hizi:
+
+1. **Tafuta jumla ya nyumba katika jengo lote:**
+   * Idadi ya orofa = 15
+   * Idadi ya nyumba kwa kila orofa = 8
+   * Jumla ya nyumba = $15 \times 8 = 120$ nyumba.
+
+2. **Tafuta sehemu ya nyumba ambazo hazijamilikiwa:**
+   * Ikiwa $3/4$ ya jengo linamilikiwa, basi sehemu ya nyumba ambazo *hazijamilikiwa* ni:
+   * $1 - \frac{3}{4} = \frac{1}{4}$
+
+3. **Hesabu idadi halisi ya nyumba ambazo hazijamilikiwa:**
+   * $\frac{1}{4} \text{ ya } 120 = \frac{1}{4} \times 120 = 30$
+
+**Jibu:**
+Jumla ya idadi ya nyumba ambazo hazijamilikiwa katika jengo hilo ni **30**.",1.0,1.2481253339210525,73.0,266.0

@@ -1,4 +1,8 @@
-from experiments.lm_evaluation_harness.custom_lm import MyCustomModel
+
+try:
+    from experiments.lm_evaluation_harness.custom_lm import MyCustomModel
+except (ImportError, ValueError):
+    from lm_evaluation_harness.custom_lm import MyCustomModel
 import lm_eval
 from lm_eval import simple_evaluate
 import pandas as pd
@@ -9,7 +13,7 @@ load_dotenv()
 GEMINI_API_KEY = os.getenv('GEMINI_API_KEY')
 FALLBACK_KEYS = [os.getenv(f'GEMINI_API_KEY_{i}') for i in range(2, 6) if os.getenv(f'GEMINI_API_KEY_{i}')]
 
-def run_eval(routing_strategy="native", model_id="gemini/gemini-1.5-flash", task="mgsm_direct_es", num_samples=5, cache_requests=True, api_key=None, fallback_keys=None):
+def run_eval(routing_strategy="native", model_id="gemini/gemini-1.5-flash", task="mgsm_direct_es", num_samples=5, cache_requests=True, api_key=None, fallback_keys=None, sleep_time=4.0):
     print(f"Running evaluation with [{routing_strategy}] strategy on task [{task}]...")
     active_key = api_key or GEMINI_API_KEY
     active_fallbacks = fallback_keys if fallback_keys is not None else FALLBACK_KEYS
@@ -18,7 +22,8 @@ def run_eval(routing_strategy="native", model_id="gemini/gemini-1.5-flash", task
         routing_strategy=routing_strategy,
         model_id=model_id,
         api_key=active_key,
-        fallback_keys=active_fallbacks
+        fallback_keys=active_fallbacks,
+        sleep_time=sleep_time
     )
 
     results = lm_eval.simple_evaluate(
@@ -44,28 +49,48 @@ def run_eval(routing_strategy="native", model_id="gemini/gemini-1.5-flash", task
 
     return [my_model, results]
 
-def save_results(my_model, results, benchmark="mgsm_direct_es"):
+def save_results(my_model, results, benchmark="mgsm_direct_es", passed_out_path=None):
     samples = results.get("samples", {}).get(benchmark, [])
+    if not samples:
+        raise ValueError(
+            f"No samples found for '{benchmark}'. Did you pass log_samples=True to simple_evaluate()?"
+        )
+
     df_data = []
     for i, sample in enumerate(samples):
-        metrics = sample.get("metrics", {})
-        is_correct = metrics.get("exact_match") or metrics.get("exact_match,none") or metrics.get("acc")
-        
+        # metric scores are top-level keys on `sample`, not inside `sample["metrics"]`
+        is_correct = next(
+            (sample[k] for k in ("exact_match", "exact_match,none", "acc") if k in sample),
+            None,
+        )
+
         doc = sample.get("doc", {})
         question = doc.get("question") or doc.get("query") or doc.get("input") or str(doc)
+
         
+        resps = sample.get("resps", [])
+        raw_output = resps[0][0] if resps and resps[0] else ""
+
         df_data.append({
+            "doc_id": sample.get("doc_id", i),
             "question": question,
             "true_answer": sample.get("target"),
-            "model_output": sample.get("resps", [[""]])[0][0],
+            "model_output": raw_output,
             "is_correct": is_correct,
             
-            # Pulling directly from custom model's tracked state:
             "latency": my_model.latencies[i] if i < len(my_model.latencies) else None,
             "input_tokens": my_model.input_tokens[i] if i < len(my_model.input_tokens) else None,
-            "output_tokens": my_model.output_tokens[i] if i < len(my_model.output_tokens) else None
+            "output_tokens": my_model.output_tokens[i] if i < len(my_model.output_tokens) else None,
         })
 
     results_df = pd.DataFrame(df_data)
-    results_df.to_csv("../results/{my_model.model_id}/{benchmark}.csv")
+
+    safe_model_id = str(my_model.model_id).replace("/", "__")
+    if not passed_out_path:
+        out_path = f"../results/{safe_model_id}/{benchmark}.csv"
+    else:
+        out_path = passed_out_path
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    results_df.to_csv(out_path, index=False)
+
     return results_df
