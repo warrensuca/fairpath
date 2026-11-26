@@ -35,7 +35,7 @@ def run_eval(
         sleep_time=sleep_time
     )
 
-    # limit and samples are mutually exclusive
+    # In lm-eval, limit and samples are mutually exclusive
     samples_arg = {task: sample_ids} if sample_ids is not None else None
     limit_arg = None if sample_ids is not None else num_samples
 
@@ -64,34 +64,62 @@ def run_eval(
     return [my_model, results]
 
 def save_results(my_model, results, benchmark="mgsm_direct_es", passed_out_path=None):
-    samples = results.get("samples", {}).get(benchmark, [])
-    if not samples:
+    samples_dict = results.get("samples", {})
+    if not samples_dict:
         raise ValueError(
-            f"No samples found for '{benchmark}'. Did you pass log_samples=True to simple_evaluate()?"
+            "No samples found in results dictionary. Did you pass log_samples=True to simple_evaluate()?"
         )
 
+    # Check if benchmark directly exists in samples (e.g. single task like mgsm_direct_es)
+    if benchmark in samples_dict and samples_dict[benchmark]:
+        task_samples = [(benchmark, s) for s in samples_dict[benchmark]]
+    else:
+        # Check if benchmark is a group task (e.g. mmlu_prox_lite_zh with subtasks mmlu_prox_lite_zh_*)
+        subtask_keys = [k for k in samples_dict if k.startswith(f"{benchmark}_")]
+        if not subtask_keys:
+            # Fallback: if user passed a subtask or wrong key, check if any keys match
+            matching_keys = [k for k in samples_dict if benchmark in k]
+            if matching_keys:
+                subtask_keys = matching_keys
+            else:
+                raise ValueError(
+                    f"No samples found for '{benchmark}'. Available keys in results['samples']: {list(samples_dict.keys())}"
+                )
+        task_samples = [(k, s) for k in subtask_keys for s in samples_dict[k]]
+
+    if not task_samples:
+        raise ValueError(f"No sample records found for benchmark '{benchmark}'.")
+
+    metric_priority = (
+        "exact_match,custom-extract",
+        "exact_match,flexible-extract",
+        "exact_match,none",
+        "exact_match",
+        "acc",
+        "acc_norm",
+        "exact_match,remove_whitespace",
+    )
+
     df_data = []
-    for i, sample in enumerate(samples):
+    for i, (task_name, sample) in enumerate(task_samples):
         # metric scores are top-level keys on `sample`, not inside `sample["metrics"]`
         is_correct = next(
-            (sample[k] for k in ("exact_match", "exact_match,none", "acc") if k in sample),
+            (float(sample[k]) for k in metric_priority if k in sample and sample[k] is not None),
             None,
         )
 
         doc = sample.get("doc", {})
         question = doc.get("question") or doc.get("query") or doc.get("input") or str(doc)
-
-        
         resps = sample.get("resps", [])
         raw_output = resps[0][0] if resps and resps[0] else ""
 
         df_data.append({
+            "subtask": task_name,
             "doc_id": sample.get("doc_id", i),
             "question": question,
             "true_answer": sample.get("target"),
             "model_output": raw_output,
             "is_correct": is_correct,
-            
             "latency": my_model.latencies[i] if i < len(my_model.latencies) else None,
             "input_tokens": my_model.input_tokens[i] if i < len(my_model.input_tokens) else None,
             "output_tokens": my_model.output_tokens[i] if i < len(my_model.output_tokens) else None,
@@ -106,5 +134,8 @@ def save_results(my_model, results, benchmark="mgsm_direct_es", passed_out_path=
         out_path = passed_out_path
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     results_df.to_csv(out_path, index=False)
+    
+    accuracy_pct = results_df["is_correct"].dropna().mean() * 100 if not results_df["is_correct"].dropna().empty else 0.0
+    print(f"Saved {len(results_df)} samples to {out_path} (Accuracy: {accuracy_pct:.2f}%)")
 
     return results_df
