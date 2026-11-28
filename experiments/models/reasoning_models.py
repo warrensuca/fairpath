@@ -110,8 +110,7 @@ class Reasoning:
 
     def route_cloud_generate(self, prompt: str, model: str = None, api_key: str = None, fallback_keys: list[str] | None = None):
         source_lang_iso = self.translator.identify(prompt, format="iso")
-        #translated_text = self.translator.translate_cloud(prompt, output_lang="en")
-        translated_text = self.translator.translate_translators(prompt, source_lang=source_lang_iso, output_lang="en")
+        translated_text = self.translator.translate_cloud(prompt, source_lang=source_lang_iso, output_lang="en")
         if not translated_text:
             return None
         
@@ -125,7 +124,7 @@ class Reasoning:
             return None
 
         
-        return [self.translator.translate_translators(cloud_response[0], output_lang=source_lang_iso), cloud_response[1], cloud_response[2]]
+        return [self.translator.translate_cloud(cloud_response[0], source_lang="en", output_lang=source_lang_iso), cloud_response[1], cloud_response[2]]
 
     
     def parse_answer(self, response: str):

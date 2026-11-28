@@ -1,12 +1,13 @@
 import os
 os.environ.setdefault("translators_default_region", "EN")
+os.environ["translators_default_region"] = "EN"
 import translators as ts
 import pandas as pd
 import torch
+import requests
+import urllib.parse
 from transformers import AutoTokenizer, AutoModelForSeq2SeqLM
 from lingua import Language, LanguageDetectorBuilder
-from deep_translator import GoogleTranslator
-from deep_translator.exceptions import TooManyRequests
 import time
 
 NLLB_TO_ISO = {
@@ -22,6 +23,48 @@ NLLB_TO_ISO = {
     "tha_Thai": "th",
     "eng_Latn": "en"
 }
+
+# Normalization for all 11 MGSM benchmark languages across all formats (ISO, NLLB, names, locales)
+MGSM_LANGUAGE_CODES = {
+    # 1. Bengali
+    "bn": "bn", "bengali": "bn", "ben": "bn", "ben_beng": "bn", "bn-in": "bn", "bn_in": "bn", "bn-bd": "bn",
+    # 2. German
+    "de": "de", "german": "de", "ger": "de", "deu": "de", "deu_latn": "de", "de-de": "de", "de_de": "de", "de-at": "de", "de-ch": "de",
+    # 3. English
+    "en": "en", "english": "en", "eng": "en", "eng_latn": "en", "en-us": "en", "en_us": "en", "en-gb": "en", "en_gb": "en",
+    # 4. Spanish
+    "es": "es", "spanish": "es", "spa": "es", "spa_latn": "es", "es-es": "es", "es_es": "es", "es-mx": "es", "es_mx": "es",
+    # 5. French
+    "fr": "fr", "french": "fr", "fra": "fr", "fre": "fr", "fra_latn": "fr", "fr-fr": "fr", "fr_fr": "fr", "fr-ca": "fr",
+    # 6. Japanese
+    "ja": "ja", "japanese": "ja", "jpn": "ja", "jpn_jpan": "ja", "ja-jp": "ja", "ja_jp": "ja",
+    # 7. Russian
+    "ru": "ru", "russian": "ru", "rus": "ru", "rus_cyrl": "ru", "ru-ru": "ru", "ru_ru": "ru",
+    # 8. Swahili
+    "sw": "sw", "swahili": "sw", "swh": "sw", "swh_latn": "sw", "swa": "sw", "sw-ke": "sw", "sw_ke": "sw", "sw-tz": "sw",
+    # 9. Telugu
+    "te": "te", "telugu": "te", "tel": "te", "tel_telu": "te", "te-in": "te", "te_in": "te",
+    # 10. Thai
+    "th": "th", "thai": "th", "tha": "th", "tha_thai": "th", "th-th": "th", "th_th": "th",
+    # 11. Chinese
+    "zh": "zh-CN", "chinese": "zh-CN", "zho": "zh-CN", "chi": "zh-CN", "zho_hans": "zh-CN", "zh-hans": "zh-CN",
+    "zh_hans": "zh-CN", "zh-cn": "zh-CN", "zh_cn": "zh-CN", "zh-sg": "zh-CN",
+    "zh-tw": "zh-TW", "zh_tw": "zh-TW", "zh-hk": "zh-TW", "zho_hant": "zh-TW", "zh-hant": "zh-TW",
+}
+
+def normalize_language_code(code: str) -> str:
+    """Normalizes any representation of the 11 MGSM benchmark languages to standard Google/ISO codes."""
+    if not code or not isinstance(code, str):
+        return "auto"
+    cleaned = code.strip().lower()
+    if cleaned in ("auto", "", "none"):
+        return "auto"
+    if cleaned in MGSM_LANGUAGE_CODES:
+        return MGSM_LANGUAGE_CODES[cleaned]
+    if code in NLLB_TO_ISO:
+        iso = NLLB_TO_ISO[code]
+        return MGSM_LANGUAGE_CODES.get(iso.lower(), iso)
+    return code
 
 NLLB_TO_MYMEMORY = {
     "ben_Beng": "bn-IN",
@@ -90,7 +133,7 @@ class Translator:
         
         nllb_code = FORMAT_MAP[detected_lang.name]
         if format.lower() == "iso":
-            return NLLB_TO_ISO.get(nllb_code, nllb_code)
+            return normalize_language_code(nllb_code)
         return nllb_code
 
     def translate_local(self, inp_text: str, source_lang: str, output_lang: str) -> str:
@@ -126,8 +169,8 @@ class Translator:
         if engines is None:
             engines = ["google", "bing", "niutrans", "yandex",  "alibaba", "deepl", "lara"]
 
-        target_iso = NLLB_TO_ISO.get(output_lang, output_lang)
-        #source_iso = "auto" if source_lang == "auto" else NLLB_TO_ISO.get(source_lang, source_lang)
+        target_iso = normalize_language_code(output_lang)
+        source_iso = "auto" if source_lang in ("auto", None, "") else normalize_language_code(source_lang)
 
         for engine in engines:
             try:
@@ -135,7 +178,7 @@ class Translator:
                 translated = ts.translate_text(
                     query_text=inp_text,
                     translator=engine,
-                    from_language=source_lang,
+                    from_language=source_iso,
                     to_language=target_iso,
                     timeout=10.0
                 )
@@ -148,30 +191,48 @@ class Translator:
 
         raise RuntimeError(f"All fallback engines ({engines}) failed for translation to '{output_lang}'.")
 
-    def translate_cloud(self, inp_text: str, output_lang: str, source_lang: str = "auto", retries: int = 2) -> str:
-        target_iso = NLLB_TO_ISO.get(output_lang, output_lang)
-        source_iso = NLLB_TO_ISO.get(source_lang, source_lang)
+    def translate_cloud(self, inp_text: str, output_lang: str, source_lang: str = "auto", retries: int = 3) -> str:
+        target_iso = normalize_language_code(output_lang)
+        source_iso = "auto" if source_lang in ("auto", None, "") else normalize_language_code(source_lang)
 
-        # 1. Try GoogleTranslator with retries
+        # 1. Direct Google Translate API via client=gtx endpoint
+        base_url = "https://translate.googleapis.com/translate_a/single"
+        params = {
+            "client": "gtx",
+            "sl": source_iso,
+            "tl": target_iso,
+            "dt": "t",
+            "q": inp_text,
+        }
+        headers = {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+        }
+        url = base_url + "?" + urllib.parse.urlencode(params)
+
         for attempt in range(retries):
             try:
-                translator = GoogleTranslator(source=source_iso, target=target_iso)
-                return translator.translate(inp_text)
-            except TooManyRequests:
-                wait = (attempt + 1) * 2
-                print(f"[translate_cloud] GoogleTranslator rate-limited. Waiting {wait}s...")
-                time.sleep(wait)
+                resp = requests.get(url, headers=headers, timeout=10.0)
+                if resp.status_code == 200:
+                    data = resp.json()
+                    translated_pieces = [segment[0] for segment in data[0] if segment and segment[0]]
+                    result = "".join(translated_pieces).strip()
+                    if result:
+                        return result
+                elif resp.status_code == 429:
+                    wait = (attempt + 1) * 2.0
+                    print(f"[translate_cloud] Google GTX rate-limited. Waiting {wait}s...")
+                    time.sleep(wait)
             except Exception as e:
-                print(f"[translate_cloud] GoogleTranslator failed ({e}).")
-                break
+                print(f"[translate_cloud] Google GTX attempt {attempt + 1} failed ({e}).")
+                time.sleep(1.0)
 
-        # 2. Fallback to `translators` (bing -> alibaba -> baidu)
-        print("[translate_cloud] Falling back to translators (google, yandex, bing, alibaba, deepl, lara)...")
+        # 2. Fallback to `translators` (bing -> alibaba -> baidu -> niutrans -> yandex)
+        print("[translate_cloud] Falling back to translators (bing, alibaba, baidu, niutrans, yandex)...")
         return self.translate_translators(
             inp_text=inp_text,
             output_lang=output_lang,
             source_lang=source_lang,
-            engines=["google", "yandex", "bing", "alibaba", "deepl", "lara"]
+            
         )
 
     # Alias for retries method
