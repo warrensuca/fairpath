@@ -7,6 +7,7 @@ except (ImportError, ValueError):
     from experiments.models.translation import Translator
 import re
 import os
+import time
 import litellm
 import os
 from dotenv import load_dotenv
@@ -22,6 +23,7 @@ class Reasoning:
         
         self.api_key = api_key
         self.fallback_keys = fallback_keys or []
+        self.last_effective_latency = 0.0
 
         if load_local:
             self._load_local_model()
@@ -89,13 +91,16 @@ class Reasoning:
         last_error = None
         for i, key in enumerate(keys_to_try):
             try:
+                t0 = time.perf_counter()
                 response = litellm.completion( 
                     model=target_model,
                     messages=messages,
                     num_retries=2,
                     api_key=key
                 )
+                t_call = time.perf_counter() - t0
                 if response and response.choices:
+                    self.last_effective_latency = t_call
                     prompt_tokens = getattr(response.usage, "prompt_tokens", 0) if hasattr(response, "usage") else 0
                     comp_tokens = getattr(response.usage, "completion_tokens", 0) if hasattr(response, "usage") else 0
                     return [response.choices[0].message.content, prompt_tokens, comp_tokens]
@@ -109,11 +114,17 @@ class Reasoning:
         return None
 
     def route_cloud_generate(self, prompt: str, model: str = None, api_key: str = None, fallback_keys: list[str] | None = None):
+        t_id0 = time.perf_counter()
         source_lang_iso = self.translator.identify(prompt, format="iso")
+        t_id = time.perf_counter() - t_id0
+
+        # Step 1: Translate prompt to EN
         translated_text = self.translator.translate_cloud(prompt, source_lang=source_lang_iso, output_lang="en")
         if not translated_text:
             return None
+        t_trans1 = getattr(self.translator, "last_successful_latency", 0.0)
         
+        # Step 2: Native LLM generation in EN
         cloud_response = self.native_cloud_generate(
             prompt=translated_text,
             model=model or self.model_id,
@@ -122,9 +133,16 @@ class Reasoning:
         )
         if not cloud_response:
             return None
+        t_llm = getattr(self, "last_effective_latency", 0.0)
 
+        # Step 3: Translate response back to original language
+        back_translated = self.translator.translate_cloud(cloud_response[0], source_lang="en", output_lang=source_lang_iso)
+        t_trans2 = getattr(self.translator, "last_successful_latency", 0.0)
+
+        # Pure effective latency (excluding failed fallbacks, retry timeouts, and sleep delays)
+        self.last_effective_latency = t_id + t_trans1 + t_llm + t_trans2
         
-        return [self.translator.translate_cloud(cloud_response[0], source_lang="en", output_lang=source_lang_iso), cloud_response[1], cloud_response[2]]
+        return [back_translated, cloud_response[1], cloud_response[2]]
 
     
     def parse_answer(self, response: str):

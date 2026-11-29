@@ -106,6 +106,7 @@ class Translator:
         self.device = "cuda" if torch.cuda.is_available() else "cpu"
         self.translator = None
         self.tokenizer = None
+        self.last_successful_latency = 0.0
         if load_local:
             self._load_local_model()
 
@@ -167,7 +168,7 @@ class Translator:
         engines: list = None
     ) -> str:
         if engines is None:
-            engines = ["google", "bing", "niutrans", "yandex",  "alibaba", "deepl", "lara"]
+            engines = ["bing", "alibaba", "baidu", "yandex", "deepl", "lara"]
 
         target_iso = normalize_language_code(output_lang)
         source_iso = "auto" if source_lang in ("auto", None, "") else normalize_language_code(source_lang)
@@ -175,6 +176,7 @@ class Translator:
         for engine in engines:
             try:
                 print(f"[translate_cloud] Trying fallback engine '{engine}'...")
+                t0 = time.perf_counter()
                 translated = ts.translate_text(
                     query_text=inp_text,
                     translator=engine,
@@ -182,20 +184,64 @@ class Translator:
                     to_language=target_iso,
                     timeout=10.0
                 )
+                t_call = time.perf_counter() - t0
                 if translated and isinstance(translated, str) and translated.strip():
+                    self.last_successful_latency = t_call
                     return translated.strip()
             except Exception as e:
                 print(f"[translate_cloud] Engine '{engine}' failed ({e}).")
-                #print(inp_text)
                 continue
 
         raise RuntimeError(f"All fallback engines ({engines}) failed for translation to '{output_lang}'.")
+
+    def translate_lingva(
+        self,
+        inp_text: str,
+        output_lang: str,
+        source_lang: str = "auto",
+        instances: list[str] | None = None
+    ) -> str:
+        """3rd fallback: Lingva Translate public instances (REST API v1)."""
+        if instances is None:
+            instances = [
+                "https://lingva.ml",
+                "https://translate.plausibility.cloud",
+                "https://lingva.lunar.icu",
+                "https://lingva.garudalinux.org",
+                "https://translate.projectsegfau.lt",
+            ]
+
+        target_iso = normalize_language_code(output_lang)
+        source_iso = "auto" if source_lang in ("auto", None, "") else normalize_language_code(source_lang)
+        headers = {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+        }
+
+        for inst in instances:
+            try:
+                print(f"[translate_cloud] Trying Lingva fallback instance '{inst}'...")
+                t0 = time.perf_counter()
+                url = f"{inst.rstrip('/')}/api/v1/{source_iso}/{target_iso}/{urllib.parse.quote(inp_text)}"
+                resp = requests.get(url, headers=headers, timeout=6.0)
+                t_call = time.perf_counter() - t0
+                if resp.status_code == 200:
+                    data = resp.json()
+                    translation = data.get("translation")
+                    if translation and isinstance(translation, str) and translation.strip():
+                        self.last_successful_latency = t_call
+                        return translation.strip()
+            except Exception as e:
+                print(f"[translate_cloud] Lingva instance '{inst}' failed ({e}).")
+                continue
+
+        raise RuntimeError(f"All Lingva fallback instances failed for translation to '{output_lang}'.")
 
     def translate_cloud(self, inp_text: str, output_lang: str, source_lang: str = "auto", retries: int = 3) -> str:
         target_iso = normalize_language_code(output_lang)
         source_iso = "auto" if source_lang in ("auto", None, "") else normalize_language_code(source_lang)
 
         # 1. Direct Google Translate API via client=gtx endpoint
+        # Uses POST to avoid HTTP 414 / URI Too Long on long prompts, with GET fallback
         base_url = "https://translate.googleapis.com/translate_a/single"
         params = {
             "client": "gtx",
@@ -205,18 +251,23 @@ class Translator:
             "q": inp_text,
         }
         headers = {
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
         }
-        url = base_url + "?" + urllib.parse.urlencode(params)
 
         for attempt in range(retries):
             try:
-                resp = requests.get(url, headers=headers, timeout=10.0)
+                t0 = time.perf_counter()
+                resp = requests.post(base_url, data=params, headers=headers, timeout=10.0)
+                if resp.status_code != 200:
+                    resp = requests.get(base_url, params=params, headers=headers, timeout=10.0)
+                t_call = time.perf_counter() - t0
+
                 if resp.status_code == 200:
                     data = resp.json()
                     translated_pieces = [segment[0] for segment in data[0] if segment and segment[0]]
                     result = "".join(translated_pieces).strip()
                     if result:
+                        self.last_successful_latency = t_call
                         return result
                 elif resp.status_code == 429:
                     wait = (attempt + 1) * 2.0
@@ -226,13 +277,24 @@ class Translator:
                 print(f"[translate_cloud] Google GTX attempt {attempt + 1} failed ({e}).")
                 time.sleep(1.0)
 
-        # 2. Fallback to `translators` (bing -> alibaba -> baidu -> niutrans -> yandex)
-        print("[translate_cloud] Falling back to translators (bing, alibaba, baidu, niutrans, yandex)...")
-        return self.translate_translators(
+        # 2. Fallback to `translators` (bing -> alibaba -> baidu -> yandex)
+        print("[translate_cloud] Falling back to translators (bing, alibaba, baidu, yandex)...")
+        try:
+            return self.translate_translators(
+                inp_text=inp_text,
+                output_lang=output_lang,
+                source_lang=source_lang,
+                engines=["bing", "alibaba", "baidu", "yandex"]
+            )
+        except Exception as e:
+            print(f"[translate_cloud] Translators fallback failed ({e}).")
+
+        # 3. 3rd Fallback to Lingva Translate public instances
+        print("[translate_cloud] Falling back to Lingva Translate (3rd fallback)...")
+        return self.translate_lingva(
             inp_text=inp_text,
             output_lang=output_lang,
-            source_lang=source_lang,
-            
+            source_lang=source_lang
         )
 
     # Alias for retries method

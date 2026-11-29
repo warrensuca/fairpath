@@ -44,7 +44,9 @@ class MyCustomModel(LM):
             else:
                 result = self.reasoning_model.route_cloud_generate(prompt=prompt)
                 
-            latency = time.perf_counter() - start_time
+            # Exclude fallback routing, timeout delays, and retry sleeps from recorded latency
+            effective_latency = getattr(self.reasoning_model, "last_effective_latency", None)
+            latency = effective_latency if effective_latency is not None else (time.perf_counter() - start_time)
 
                 
 
