@@ -13,11 +13,21 @@ import os
 from dotenv import load_dotenv
 
 class Reasoning:
-    def __init__(self, model_id: str = "gemini/gemini-1.5-flash", api_key: str | None = None, fallback_keys: list[str] | None = None, is_instruct: bool = True, load_local: bool = False):
+    def __init__(
+        self,
+        model_id: str = "gemini/gemini-1.5-flash",
+        api_key: str | None = None,
+        fallback_keys: list[str] | None = None,
+        is_instruct: bool = True,
+        load_local: bool = False,
+        modal_url: str | None = None,
+        translation_backend: str = "modal",
+    ):
         #self.inp_text = inp_text
         self.model_id = model_id
         self.is_instruct = is_instruct
-        self.translator = Translator(load_local=load_local)
+        self.translation_backend = translation_backend
+        self.translator = Translator(load_local=load_local, modal_url=modal_url)
         self.model = None
         self.tokenizer = None
         
@@ -114,12 +124,19 @@ class Reasoning:
         return None
 
     def route_cloud_generate(self, prompt: str, model: str = None, api_key: str = None, fallback_keys: list[str] | None = None):
+        lang_fmt = "madlad" if self.translation_backend == "modal" else "iso"
         t_id0 = time.perf_counter()
-        source_lang_iso = self.translator.identify(prompt, format="iso")
+        source_lang = self.translator.identify(prompt, format=lang_fmt)
         t_id = time.perf_counter() - t_id0
 
+        translate_fn = (
+            self.translator.translate_modal
+            if self.translation_backend == "modal"
+            else self.translator.translate_cloud
+        )
+
         # Step 1: Translate prompt to EN
-        translated_text = self.translator.translate_cloud(prompt, source_lang=source_lang_iso, output_lang="en")
+        translated_text = translate_fn(prompt, source_lang=source_lang, output_lang="en")
         if not translated_text:
             return None
         t_trans1 = getattr(self.translator, "last_successful_latency", 0.0)
@@ -136,13 +153,117 @@ class Reasoning:
         t_llm = getattr(self, "last_effective_latency", 0.0)
 
         # Step 3: Translate response back to original language
-        back_translated = self.translator.translate_cloud(cloud_response[0], source_lang="en", output_lang=source_lang_iso)
+        back_translated = translate_fn(cloud_response[0], source_lang="en", output_lang=source_lang)
         t_trans2 = getattr(self.translator, "last_successful_latency", 0.0)
 
         # Pure effective latency (excluding failed fallbacks, retry timeouts, and sleep delays)
         self.last_effective_latency = t_id + t_trans1 + t_llm + t_trans2
         
         return [back_translated, cloud_response[1], cloud_response[2]]
+
+    def route_cloud_generate_batch(
+        self,
+        prompts: list[str],
+        model: str = None,
+        api_key: str = None,
+        fallback_keys: list[str] | None = None,
+        sleep_time: float = 0.0,
+        modal_batch_size: int = 16,
+        max_new_tokens: int = 512,
+    ) -> list[dict]:
+        """
+        Language-grouped batch routing pipeline using the Modal MADLAD-400 endpoint:
+          1. Detect source language for every prompt and group by language.
+          2. Translate all source prompts per language -> English in a single bulk Modal request.
+          3. Run LLM reasoning in English for all translated prompts.
+          4. Group LLM outputs by original language and back-translate English -> native in bulk.
+        Returns a list of dicts (in original order) with response, input_tokens, output_tokens,
+        latency, and source_lang.
+        """
+        n = len(prompts)
+        if n == 0:
+            return []
+
+        # Step 1: Detect source language and group indices by source language
+        source_langs: list[str] = []
+        t_ids: list[float] = []
+        src_groups: dict[str, list[int]] = {}
+        for idx, prompt in enumerate(prompts):
+            t0 = time.perf_counter()
+            lang = self.translator.identify(prompt, format="madlad")
+            t_ids.append(time.perf_counter() - t0)
+            source_langs.append(lang)
+            src_groups.setdefault(lang, []).append(idx)
+
+        # Step 2: Bulk forward translation (native -> English), one Modal call per language group
+        translated_prompts = [""] * n
+        t_trans1 = [0.0] * n
+        for src_lang, indices in src_groups.items():
+            group_prompts = [prompts[i] for i in indices]
+            if src_lang == "en":
+                for idx, p in zip(indices, group_prompts):
+                    translated_prompts[idx] = p
+                continue
+
+            print(
+                f"[route_cloud_generate_batch] Forward-translating {len(group_prompts)} "
+                f"prompts ({src_lang} -> en) via Modal..."
+            )
+            en_batch = self.translator.translate_modal_batch(
+                texts=group_prompts,
+                output_lang="en",
+                source_lang=src_lang,
+                batch_size=modal_batch_size,
+                max_new_tokens=max_new_tokens,
+            )
+            per_item_lat = getattr(self.translator, "last_successful_latency", 0.0) / max(1, len(indices))
+            for idx, en_text in zip(indices, en_batch):
+                translated_prompts[idx] = en_text
+                t_trans1[idx] = per_item_lat
+
+        # Step 3: Run LLM reasoning in English
+        en_responses = [""] * n
+        in_tokens = [0] * n
+        out_tokens = [0] * n
+        t_llm = [0.0] * n
+        for idx, en_prompt in enumerate(translated_prompts):
+            if not en_prompt:
+                continue
+            cloud_response = self.native_cloud_generate(
+                prompt=en_prompt,
+                model=model or self.model_id,
+                api_key=api_key,
+                fallback_keys=fallback_keys,
+            )
+            if cloud_response and isinstance(cloud_response, (list, tuple)) and len(cloud_response) >= 3:
+                en_responses[idx] = cloud_response[0] or ""
+                in_tokens[idx] = cloud_response[1] or 0
+                out_tokens[idx] = cloud_response[2] or 0
+                t_llm[idx] = getattr(self, "last_effective_latency", 0.0)
+
+            if sleep_time > 0 and idx < n - 1:
+                time.sleep(sleep_time)
+
+        # Step 4: Bulk back-translation (English -> native), grouped by original target language
+        back_translated, t_trans2 = self.translator.translate_grouped_batch(
+            texts=en_responses,
+            target_langs=source_langs,
+            source_langs=["en"] * n,
+            batch_size=modal_batch_size,
+            max_new_tokens=max_new_tokens,
+        )
+
+        # Step 5: Reassemble results in original order
+        results = []
+        for idx in range(n):
+            results.append({
+                "response": back_translated[idx],
+                "input_tokens": in_tokens[idx],
+                "output_tokens": out_tokens[idx],
+                "latency": t_ids[idx] + t_trans1[idx] + t_llm[idx] + t_trans2[idx],
+                "source_lang": source_langs[idx],
+            })
+        return results
 
     
     def parse_answer(self, response: str):

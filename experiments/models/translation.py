@@ -66,6 +66,21 @@ def normalize_language_code(code: str) -> str:
         return MGSM_LANGUAGE_CODES.get(iso.lower(), iso)
     return code
 
+
+def normalize_madlad_code(code: str) -> str:
+    """Normalizes any language code to MADLAD-400 <2xx> target format (e.g. zh-CN -> zh)."""
+    iso = normalize_language_code(code)
+    if iso == "auto":
+        return "en"
+    cleaned = iso.strip().lower()
+    if cleaned.startswith("zh"):
+        return "zh"
+    if "-" in cleaned:
+        cleaned = cleaned.split("-")[0]
+    if "_" in cleaned:
+        cleaned = cleaned.split("_")[0]
+    return cleaned
+
 NLLB_TO_MYMEMORY = {
     "ben_Beng": "bn-IN",
     "zho_Hans": "zh-CN",
@@ -96,17 +111,42 @@ ISO_TO_MYMEMORY = {
 }
 
 class Translator:
-    def __init__(self, model_name: str = "facebook/nllb-200-distilled-600M", load_local: bool = False):
-        
-
-        #bengali, chinese, french, german, japanese, russian, spanish, swahili, telugu, thai, english
-        self.detector = LanguageDetectorBuilder.from_languages(*[Language.BENGALI, Language.CHINESE, Language.GERMAN, Language.JAPANESE, Language.RUSSIAN, Language.SPANISH, Language.SWAHILI, Language.TELUGU, Language.THAI, Language.ENGLISH]).build()
+    def __init__(
+        self,
+        model_name: str = "facebook/nllb-200-distilled-600M",
+        load_local: bool = False,
+        modal_url: str | None = None,
+        modal_app_name: str = "madlad400-3b-translator",
+        modal_cls_name: str = "Translator",
+    ):
+        # bengali, chinese, french, german, japanese, russian, spanish, swahili, telugu, thai, english
+        self.detector = LanguageDetectorBuilder.from_languages(*[
+            Language.BENGALI,
+            Language.CHINESE,
+            Language.FRENCH,
+            Language.GERMAN,
+            Language.JAPANESE,
+            Language.RUSSIAN,
+            Language.SPANISH,
+            Language.SWAHILI,
+            Language.TELUGU,
+            Language.THAI,
+            Language.ENGLISH,
+        ]).build()
 
         self.model_name = model_name
         self.device = "cuda" if torch.cuda.is_available() else "cpu"
         self.translator = None
         self.tokenizer = None
         self.last_successful_latency = 0.0
+        self.modal_url = (
+            modal_url
+            or os.getenv("MODAL_TRANSLATE_URL")
+            or os.getenv("MODAL_ENDPOINT_URL")
+        )
+        self.modal_app_name = modal_app_name
+        self.modal_cls_name = modal_cls_name
+        self._modal_cls = None
         if load_local:
             self._load_local_model()
 
@@ -131,10 +171,13 @@ class Translator:
             "THAI": "tha_Thai",       
             "ENGLISH": "eng_Latn"     
         }
-        
-        nllb_code = FORMAT_MAP[detected_lang.name]
-        if format.lower() == "iso":
+
+        nllb_code = FORMAT_MAP.get(detected_lang.name, "eng_Latn") if detected_lang else "eng_Latn"
+        fmt = format.lower()
+        if fmt == "iso":
             return normalize_language_code(nllb_code)
+        if fmt == "madlad":
+            return normalize_madlad_code(nllb_code)
         return nllb_code
 
     def translate_local(self, inp_text: str, source_lang: str, output_lang: str) -> str:
@@ -299,6 +342,179 @@ class Translator:
 
     # Alias for retries method
     translate_cloud_with_retries = translate_cloud
+
+    def _get_modal_remote(self):
+        """Lazily resolve the deployed Modal Translator class for direct RPC calls."""
+        if self._modal_cls is None:
+            import modal
+            self._modal_cls = modal.Cls.from_name(self.modal_app_name, self.modal_cls_name)()
+        return self._modal_cls
+
+    def translate_modal_batch(
+        self,
+        texts: list[str],
+        output_lang: str,
+        source_lang: str = "auto",
+        batch_size: int = 16,
+        max_new_tokens: int = 512,
+        timeout: float = 600.0,
+        retries: int = 3,
+    ) -> list[str]:
+        """
+        Translate a batch of strings in a single request to the Modal MADLAD-400 deployment.
+        Uses self.modal_url (FastAPI POST endpoint) if configured, otherwise falls back to
+        Modal Python SDK RPC (modal.Cls.from_name).
+        """
+        if not texts:
+            self.last_successful_latency = 0.0
+            return []
+
+        target_code = normalize_madlad_code(output_lang)
+        source_code = (
+            None
+            if source_lang in ("auto", None, "")
+            else normalize_madlad_code(source_lang)
+        )
+
+        # Short-circuit if source and target are already identical (e.g. en -> en)
+        if source_code and source_code == target_code:
+            self.last_successful_latency = 0.0
+            return list(texts)
+
+        payload = {
+            "texts": list(texts),
+            "lang": target_code,
+            "batch_size": batch_size,
+            "max_new_tokens": max_new_tokens,
+        }
+
+        last_error = None
+        for attempt in range(retries):
+            try:
+                t0 = time.perf_counter()
+                if self.modal_url:
+                    resp = requests.post(self.modal_url, json=payload, timeout=timeout)
+                    resp.raise_for_status()
+                    data = resp.json()
+                else:
+                    remote = self._get_modal_remote()
+                    data = remote.translate_batch.remote(
+                        texts=list(texts),
+                        lang=target_code,
+                        batch_size=batch_size,
+                        max_new_tokens=max_new_tokens,
+                    )
+                t_wall = time.perf_counter() - t0
+
+                if "error" in data:
+                    raise RuntimeError(f"Modal endpoint error: {data['error']}")
+
+                outputs = data.get("outputs")
+                if outputs is None and "output" in data and len(texts) == 1:
+                    outputs = [data["output"]]
+
+                if not isinstance(outputs, list) or len(outputs) != len(texts):
+                    raise RuntimeError(
+                        f"Modal response length mismatch: expected {len(texts)}, "
+                        f"got {len(outputs) if isinstance(outputs, list) else type(outputs).__name__}"
+                    )
+
+                # Prefer server-reported GPU execution time (excludes cold-start/retry overhead)
+                # if present, otherwise use the successful call wall time
+                self.last_successful_latency = float(data.get("elapsed_seconds", t_wall))
+                return outputs
+            except Exception as e:
+                last_error = e
+                print(
+                    f"[translate_modal_batch] Attempt {attempt + 1}/{retries} failed "
+                    f"(lang={target_code}, n={len(texts)}): {type(e).__name__}: {e}"
+                )
+                if attempt < retries - 1:
+                    time.sleep(2.0 * (attempt + 1))
+
+        raise RuntimeError(
+            f"Modal batch translation failed after {retries} attempts "
+            f"(lang={target_code}, n={len(texts)}). Last error: {last_error}"
+        )
+
+    def translate_modal(
+        self,
+        inp_text: str,
+        output_lang: str,
+        source_lang: str = "auto",
+        max_new_tokens: int = 512,
+        timeout: float = 300.0,
+        retries: int = 3,
+    ) -> str:
+        """Translate a single string via the Modal MADLAD-400 deployment."""
+        if not inp_text or not inp_text.strip():
+            self.last_successful_latency = 0.0
+            return ""
+        results = self.translate_modal_batch(
+            texts=[inp_text],
+            output_lang=output_lang,
+            source_lang=source_lang,
+            batch_size=1,
+            max_new_tokens=max_new_tokens,
+            timeout=timeout,
+            retries=retries,
+        )
+        return results[0]
+
+    def translate_grouped_batch(
+        self,
+        texts: list[str],
+        target_langs: list[str],
+        source_langs: list[str] | None = None,
+        batch_size: int = 16,
+        max_new_tokens: int = 512,
+    ) -> tuple[list[str], list[float]]:
+        """
+        Groups texts by normalized target language and sends one bulk Modal request per
+        unique target language, reassembling results and per-item latencies in original order.
+        """
+        if len(texts) != len(target_langs):
+            raise ValueError(
+                f"texts ({len(texts)}) and target_langs ({len(target_langs)}) must have the same length."
+            )
+
+        n = len(texts)
+        outputs = [""] * n
+        per_item_latencies = [0.0] * n
+
+        # Group indices by target language
+        groups: dict[str, list[int]] = {}
+        for idx, (text, tgt) in enumerate(zip(texts, target_langs)):
+            if not text or not isinstance(text, str) or not text.strip():
+                outputs[idx] = ""
+                continue
+            tgt_code = normalize_madlad_code(tgt)
+            src_code = (
+                normalize_madlad_code(source_langs[idx])
+                if source_langs is not None and source_langs[idx] not in ("auto", None, "")
+                else None
+            )
+            if src_code and src_code == tgt_code:
+                outputs[idx] = text
+                continue
+            groups.setdefault(tgt_code, []).append(idx)
+
+        for tgt_code, indices in groups.items():
+            group_texts = [texts[i] for i in indices]
+            print(f"[translate_grouped_batch] Sending {len(group_texts)} items -> '{tgt_code}' to Modal...")
+            translated_group = self.translate_modal_batch(
+                texts=group_texts,
+                output_lang=tgt_code,
+                source_lang="auto",
+                batch_size=batch_size,
+                max_new_tokens=max_new_tokens,
+            )
+            per_item_lat = self.last_successful_latency / max(1, len(indices))
+            for idx, translated_text in zip(indices, translated_group):
+                outputs[idx] = translated_text
+                per_item_latencies[idx] = per_item_lat
+
+        return outputs, per_item_latencies
 if __name__ == '__main__':
     translator = Translator()
 

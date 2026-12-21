@@ -11,6 +11,7 @@ import os
 load_dotenv()
 GEMINI_API_KEY = os.getenv('GEMINI_API_KEY')
 FALLBACK_KEYS = [os.getenv(f'GEMINI_API_KEY_{i}') for i in range(2, 6) if os.getenv(f'GEMINI_API_KEY_{i}')]
+MODAL_TRANSLATE_URL = os.getenv('MODAL_TRANSLATE_URL') or os.getenv('MODAL_ENDPOINT_URL')
 
 def run_eval(
     routing_strategy="native",
@@ -21,18 +22,27 @@ def run_eval(
     cache_requests=True,
     api_key=None,
     fallback_keys=None,
-    sleep_time=4.0
+    sleep_time=4.0,
+    modal_url=None,
+    translation_backend="modal",
+    modal_batch_size=16,
+    translation_max_new_tokens=512,
 ):
     print(f"Running evaluation with [{routing_strategy}] strategy on task [{task}]...")
     active_key = api_key or GEMINI_API_KEY
     active_fallbacks = fallback_keys if fallback_keys is not None else FALLBACK_KEYS
+    active_modal_url = modal_url or MODAL_TRANSLATE_URL
     
     my_model = MyCustomModel(
         routing_strategy=routing_strategy,
         model_id=model_id,
         api_key=active_key,
         fallback_keys=active_fallbacks,
-        sleep_time=sleep_time
+        sleep_time=sleep_time,
+        modal_url=active_modal_url,
+        translation_backend=translation_backend,
+        modal_batch_size=modal_batch_size,
+        translation_max_new_tokens=translation_max_new_tokens,
     )
 
     # In lm-eval, limit and samples are mutually exclusive
