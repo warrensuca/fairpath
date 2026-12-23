@@ -1,6 +1,6 @@
 import time
 import modal
-
+import torch 
 app = modal.App("madlad400-3b-translator")
 vol = modal.Volume.from_name("madlad-weights", create_if_missing=True)
 img = modal.Image.debian_slim(python_version="3.11").pip_install(
@@ -26,7 +26,7 @@ def _normalize_madlad_lang(lang: str) -> str:
     image=img,
     gpu="T4",
     volumes={"/cache": vol},
-    env={"HF_HOME": "/cache"},
+    env={"HF_HOME": "/cache", "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"},
     timeout=600,
     scaledown_window=120,
 )
@@ -46,11 +46,9 @@ class Translator:
         self,
         texts: list[str],
         lang: str = "en",
-        batch_size: int = 16,
+        batch_size: int = 8,
         max_new_tokens: int = 512,
     ) -> list[str]:
-        import torch
-
         target_lang = _normalize_madlad_lang(lang)
         outputs = [""] * len(texts)
 
@@ -59,25 +57,47 @@ class Translator:
         if not non_empty_indices:
             return outputs
 
+        # Sort by character length so mini-batches have minimal padding & KV-cache memory
+        non_empty_indices.sort(key=lambda i: len(texts[i]))
         prefixed = [f"<2{target_lang}> {texts[i]}" for i in non_empty_indices]
+
         step = max(1, int(batch_size))
-
+        start = 0
         with torch.inference_mode():
-            for start in range(0, len(prefixed), step):
+            while start < len(prefixed):
                 chunk = prefixed[start : start + step]
-                encoded = self.tok(
-                    chunk,
-                    return_tensors="pt",
-                    padding=True,
-                    truncation=True,
-                    max_length=1024,
-                ).to("cuda")
-                generated = self.net.generate(**encoded, max_new_tokens=max_new_tokens)
-                decoded = self.tok.batch_decode(generated, skip_special_tokens=True)
-                for offset, text_out in enumerate(decoded):
-                    orig_idx = non_empty_indices[start + offset]
-                    outputs[orig_idx] = text_out.strip()
+                encoded = None
+                generated = None
+                try:
+                    encoded = self.tok(
+                        chunk,
+                        return_tensors="pt",
+                        padding=True,
+                        truncation=True,
+                        max_length=1024,
+                    ).to("cuda")
+                    generated = self.net.generate(
+                        **encoded,
+                        max_new_tokens=max_new_tokens,
+                        do_sample=False,
+                        num_beams=1,
+                    )
+                    decoded = self.tok.batch_decode(generated, skip_special_tokens=True)
+                    for offset, text_out in enumerate(decoded):
+                        orig_idx = non_empty_indices[start + offset]
+                        outputs[orig_idx] = text_out.strip()
+                    start += len(chunk)
+                except torch.OutOfMemoryError:
+                    del encoded, generated
+                    torch.cuda.empty_cache()
+                    if step == 1:
+                        raise
+                    step = max(1, step // 2)
+                    print(f"[madlad_modal] CUDA OOM — retrying with batch_size={step}")
+                finally:
+                    del encoded, generated
 
+        torch.cuda.empty_cache()
         return outputs
 
     @modal.method()
@@ -85,7 +105,7 @@ class Translator:
         self,
         texts: list[str],
         lang: str = "en",
-        batch_size: int = 16,
+        batch_size: int = 8,
         max_new_tokens: int = 512,
     ) -> dict:
         t0 = time.perf_counter()
@@ -105,7 +125,7 @@ class Translator:
     def run(self, body: dict):
         lang = body.get("lang", "es")
         max_new_tokens = int(body.get("max_new_tokens", 512))
-        batch_size = int(body.get("batch_size", 16))
+        batch_size = int(body.get("batch_size", 8))
         t0 = time.perf_counter()
 
         # Batch mode: body["texts"] is a list of strings

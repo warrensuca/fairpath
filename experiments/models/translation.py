@@ -355,15 +355,17 @@ class Translator:
         texts: list[str],
         output_lang: str,
         source_lang: str = "auto",
-        batch_size: int = 16,
+        batch_size: int = 8,
         max_new_tokens: int = 512,
-        timeout: float = 600.0,
+        chunk_size: int = 40,
+        timeout: float = 300.0,
         retries: int = 3,
     ) -> list[str]:
         """
-        Translate a batch of strings in a single request to the Modal MADLAD-400 deployment.
-        Uses self.modal_url (FastAPI POST endpoint) if configured, otherwise falls back to
-        Modal Python SDK RPC (modal.Cls.from_name).
+        Translate a batch of strings via the Modal MADLAD-400 deployment.
+        Splits large lists into HTTP chunks of `chunk_size` so each request completes
+        well under Modal's 150s HTTP redirect / 600s execution limits while reusing the
+        same warm container (no extra cold starts).
         """
         if not texts:
             self.last_successful_latency = 0.0
@@ -381,61 +383,87 @@ class Translator:
             self.last_successful_latency = 0.0
             return list(texts)
 
-        payload = {
-            "texts": list(texts),
-            "lang": target_code,
-            "batch_size": batch_size,
-            "max_new_tokens": max_new_tokens,
-        }
+        texts_list = list(texts)
+        step = max(1, int(chunk_size)) if chunk_size else len(texts_list)
+        total_chunks = (len(texts_list) + step - 1) // step
 
-        last_error = None
-        for attempt in range(retries):
-            try:
-                t0 = time.perf_counter()
-                if self.modal_url:
-                    resp = requests.post(self.modal_url, json=payload, timeout=timeout)
-                    resp.raise_for_status()
-                    data = resp.json()
-                else:
-                    remote = self._get_modal_remote()
-                    data = remote.translate_batch.remote(
-                        texts=list(texts),
-                        lang=target_code,
-                        batch_size=batch_size,
-                        max_new_tokens=max_new_tokens,
-                    )
-                t_wall = time.perf_counter() - t0
+        all_outputs: list[str] = []
+        total_latency = 0.0
 
-                if "error" in data:
-                    raise RuntimeError(f"Modal endpoint error: {data['error']}")
-
-                outputs = data.get("outputs")
-                if outputs is None and "output" in data and len(texts) == 1:
-                    outputs = [data["output"]]
-
-                if not isinstance(outputs, list) or len(outputs) != len(texts):
-                    raise RuntimeError(
-                        f"Modal response length mismatch: expected {len(texts)}, "
-                        f"got {len(outputs) if isinstance(outputs, list) else type(outputs).__name__}"
-                    )
-
-                # Prefer server-reported GPU execution time (excludes cold-start/retry overhead)
-                # if present, otherwise use the successful call wall time
-                self.last_successful_latency = float(data.get("elapsed_seconds", t_wall))
-                return outputs
-            except Exception as e:
-                last_error = e
+        for chunk_idx, start in enumerate(range(0, len(texts_list), step), start=1):
+            chunk = texts_list[start : start + step]
+            if total_chunks > 1:
                 print(
-                    f"[translate_modal_batch] Attempt {attempt + 1}/{retries} failed "
-                    f"(lang={target_code}, n={len(texts)}): {type(e).__name__}: {e}"
+                    f"[translate_modal_batch] Chunk {chunk_idx}/{total_chunks} "
+                    f"({start + len(chunk)}/{len(texts_list)}, lang={target_code})..."
                 )
-                if attempt < retries - 1:
-                    time.sleep(2.0 * (attempt + 1))
 
-        raise RuntimeError(
-            f"Modal batch translation failed after {retries} attempts "
-            f"(lang={target_code}, n={len(texts)}). Last error: {last_error}"
-        )
+            payload = {
+                "texts": chunk,
+                "lang": target_code,
+                "batch_size": batch_size,
+                "max_new_tokens": max_new_tokens,
+            }
+
+            last_error = None
+            chunk_outputs = None
+            chunk_latency = 0.0
+
+            for attempt in range(retries):
+                try:
+                    t0 = time.perf_counter()
+                    if self.modal_url:
+                        resp = requests.post(self.modal_url, json=payload, timeout=timeout)
+                        resp.raise_for_status()
+                        data = resp.json()
+                    else:
+                        remote = self._get_modal_remote()
+                        data = remote.translate_batch.remote(
+                            texts=chunk,
+                            lang=target_code,
+                            batch_size=batch_size,
+                            max_new_tokens=max_new_tokens,
+                        )
+                    t_wall = time.perf_counter() - t0
+
+                    if "error" in data:
+                        raise RuntimeError(f"Modal endpoint error: {data['error']}")
+
+                    outputs = data.get("outputs")
+                    if outputs is None and "output" in data and len(chunk) == 1:
+                        outputs = [data["output"]]
+
+                    if not isinstance(outputs, list) or len(outputs) != len(chunk):
+                        raise RuntimeError(
+                            f"Modal response length mismatch: expected {len(chunk)}, "
+                            f"got {len(outputs) if isinstance(outputs, list) else type(outputs).__name__}"
+                        )
+
+                    chunk_outputs = outputs
+                    chunk_latency = float(data.get("elapsed_seconds", t_wall))
+                    break
+                except Exception as e:
+                    last_error = e
+                    print(
+                        f"[translate_modal_batch] Chunk {chunk_idx}/{total_chunks} "
+                        f"attempt {attempt + 1}/{retries} failed "
+                        f"(lang={target_code}, n={len(chunk)}): {type(e).__name__}: {e}"
+                    )
+                    if attempt < retries - 1:
+                        time.sleep(2.0 * (attempt + 1))
+
+            if chunk_outputs is None:
+                raise RuntimeError(
+                    f"Modal batch translation failed on chunk {chunk_idx}/{total_chunks} "
+                    f"after {retries} attempts (lang={target_code}, n={len(chunk)}). "
+                    f"Last error: {last_error}"
+                )
+
+            all_outputs.extend(chunk_outputs)
+            total_latency += chunk_latency
+
+        self.last_successful_latency = total_latency
+        return all_outputs
 
     def translate_modal(
         self,
@@ -466,7 +494,7 @@ class Translator:
         texts: list[str],
         target_langs: list[str],
         source_langs: list[str] | None = None,
-        batch_size: int = 16,
+        batch_size: int = 8,
         max_new_tokens: int = 512,
     ) -> tuple[list[str], list[float]]:
         """

@@ -168,7 +168,7 @@ class Reasoning:
         api_key: str = None,
         fallback_keys: list[str] | None = None,
         sleep_time: float = 0.0,
-        modal_batch_size: int = 16,
+        modal_batch_size: int = 8,
         max_new_tokens: int = 512,
     ) -> list[dict]:
         """

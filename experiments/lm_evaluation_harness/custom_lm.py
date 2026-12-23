@@ -14,7 +14,7 @@ class MyCustomModel(LM):
         sleep_time=4.0,
         modal_url=None,
         translation_backend="modal",
-        modal_batch_size=16,
+        modal_batch_size=8,
         translation_max_new_tokens=512,
         **kwargs,
     ):

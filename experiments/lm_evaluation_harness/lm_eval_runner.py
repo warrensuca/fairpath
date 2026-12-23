@@ -25,7 +25,7 @@ def run_eval(
     sleep_time=4.0,
     modal_url=None,
     translation_backend="modal",
-    modal_batch_size=16,
+    modal_batch_size=8,
     translation_max_new_tokens=512,
 ):
     print(f"Running evaluation with [{routing_strategy}] strategy on task [{task}]...")
