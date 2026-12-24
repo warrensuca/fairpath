@@ -356,7 +356,7 @@ class Translator:
         output_lang: str,
         source_lang: str = "auto",
         batch_size: int = 8,
-        max_new_tokens: int = 512,
+        max_new_tokens: int = 1024,
         chunk_size: int = 40,
         timeout: float = 300.0,
         retries: int = 3,
@@ -470,7 +470,7 @@ class Translator:
         inp_text: str,
         output_lang: str,
         source_lang: str = "auto",
-        max_new_tokens: int = 512,
+        max_new_tokens: int = 1024,
         timeout: float = 300.0,
         retries: int = 3,
     ) -> str:
@@ -495,7 +495,7 @@ class Translator:
         target_langs: list[str],
         source_langs: list[str] | None = None,
         batch_size: int = 8,
-        max_new_tokens: int = 512,
+        max_new_tokens: int = 1024,
     ) -> tuple[list[str], list[float]]:
         """
         Groups texts by normalized target language and sends one bulk Modal request per

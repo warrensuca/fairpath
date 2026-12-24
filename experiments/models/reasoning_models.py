@@ -169,7 +169,7 @@ class Reasoning:
         fallback_keys: list[str] | None = None,
         sleep_time: float = 0.0,
         modal_batch_size: int = 8,
-        max_new_tokens: int = 512,
+        max_new_tokens: int = 1024,
     ) -> list[dict]:
         """
         Language-grouped batch routing pipeline using the Modal MADLAD-400 endpoint:

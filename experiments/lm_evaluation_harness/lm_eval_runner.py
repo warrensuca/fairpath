@@ -19,6 +19,7 @@ def run_eval(
     task="mgsm_direct_es",
     num_samples=None,
     sample_ids=None,
+    num_fewshot=0,
     cache_requests=True,
     api_key=None,
     fallback_keys=None,
@@ -26,9 +27,9 @@ def run_eval(
     modal_url=None,
     translation_backend="modal",
     modal_batch_size=8,
-    translation_max_new_tokens=512,
+    translation_max_new_tokens=1024,
 ):
-    print(f"Running evaluation with [{routing_strategy}] strategy on task [{task}]...")
+    print(f"Running evaluation with [{routing_strategy}] strategy on task [{task}] (num_fewshot={num_fewshot})...")
     active_key = api_key or GEMINI_API_KEY
     active_fallbacks = fallback_keys if fallback_keys is not None else FALLBACK_KEYS
     active_modal_url = modal_url or MODAL_TRANSLATE_URL
@@ -52,6 +53,7 @@ def run_eval(
     results = lm_eval.simple_evaluate(
         model=my_model,
         tasks=[task],
+        num_fewshot=num_fewshot,
         limit=limit_arg,
         samples=samples_arg,
         log_samples=True,

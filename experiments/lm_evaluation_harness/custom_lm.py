@@ -15,7 +15,7 @@ class MyCustomModel(LM):
         modal_url=None,
         translation_backend="modal",
         modal_batch_size=8,
-        translation_max_new_tokens=512,
+        translation_max_new_tokens=1024,
         **kwargs,
     ):
         super().__init__()
