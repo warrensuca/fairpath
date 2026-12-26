@@ -279,46 +279,124 @@ class Translator:
 
         raise RuntimeError(f"All Lingva fallback instances failed for translation to '{output_lang}'.")
 
-    def translate_cloud(self, inp_text: str, output_lang: str, source_lang: str = "auto", retries: int = 3) -> str:
+    def oss_google_translate(
+        self,
+        inp_text: str,
+        output_lang: str,
+        source_lang: str = "auto",
+        retries: int = 3,
+        timeout: float = 15.0,
+        max_chunk_chars: int = 4500,
+    ) -> str:
+        """
+        Free Google Translate endpoint (same Android `client=at` POST API used by
+        google-translate-api / @vitalets/google-translate-api). Automatically chunks
+        texts over 4,500 chars on paragraph boundaries and records only the
+        successful call duration in `self.last_successful_latency`.
+        """
+        if not inp_text or not isinstance(inp_text, str) or not inp_text.strip():
+            self.last_successful_latency = 0.0
+            return ""
+
         target_iso = normalize_language_code(output_lang)
         source_iso = "auto" if source_lang in ("auto", None, "") else normalize_language_code(source_lang)
 
-        # 1. Direct Google Translate API via client=gtx endpoint
-        # Uses POST to avoid HTTP 414 / URI Too Long on long prompts, with GET fallback
-        base_url = "https://translate.googleapis.com/translate_a/single"
+        if source_iso != "auto" and source_iso == target_iso:
+            self.last_successful_latency = 0.0
+            return inp_text
+
+        # Split texts > max_chunk_chars on paragraph boundaries to stay under Google's 5k limit
+        if len(inp_text) <= max_chunk_chars:
+            chunks = [inp_text]
+        else:
+            chunks = []
+            current: list[str] = []
+            cur_len = 0
+            for para in inp_text.split("\n\n"):
+                add_len = len(para) + (2 if current else 0)
+                if current and cur_len + add_len > max_chunk_chars:
+                    chunks.append("\n\n".join(current))
+                    current = [para]
+                    cur_len = len(para)
+                else:
+                    current.append(para)
+                    cur_len += add_len
+            if current:
+                chunks.append("\n\n".join(current))
+
+        url = "https://translate.google.com/translate_a/single"
         params = {
-            "client": "gtx",
-            "sl": source_iso,
-            "tl": target_iso,
+            "client": "at",
             "dt": "t",
-            "q": inp_text,
+            "dj": "1",
+            "ie": "UTF-8",
+            "oe": "UTF-8",
         }
         headers = {
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+            "User-Agent": "AndroidTranslate/5.3.0.RC02.130475354-53000263 5.1 phone TRANSLATE_OPM5_TEST_1",
+            "Content-Type": "application/x-www-form-urlencoded;charset=utf-8",
         }
 
-        for attempt in range(retries):
-            try:
-                t0 = time.perf_counter()
-                resp = requests.post(base_url, data=params, headers=headers, timeout=10.0)
-                if resp.status_code != 200:
-                    resp = requests.get(base_url, params=params, headers=headers, timeout=10.0)
-                t_call = time.perf_counter() - t0
+        translated_chunks: list[str] = []
+        total_success_latency = 0.0
 
-                if resp.status_code == 200:
-                    data = resp.json()
-                    translated_pieces = [segment[0] for segment in data[0] if segment and segment[0]]
-                    result = "".join(translated_pieces).strip()
-                    if result:
-                        self.last_successful_latency = t_call
-                        return result
-                elif resp.status_code == 429:
-                    wait = (attempt + 1) * 2.0
-                    print(f"[translate_cloud] Google GTX rate-limited. Waiting {wait}s...")
-                    time.sleep(wait)
-            except Exception as e:
-                print(f"[translate_cloud] Google GTX attempt {attempt + 1} failed ({e}).")
-                time.sleep(1.0)
+        for chunk in chunks:
+            form_data = {
+                "sl": source_iso,
+                "tl": target_iso,
+                "q": chunk,
+            }
+            last_error = None
+            chunk_result = None
+
+            for attempt in range(retries):
+                try:
+                    t0 = time.perf_counter()
+                    resp = requests.post(url, params=params, data=form_data, headers=headers, timeout=timeout)
+                    t_call = time.perf_counter() - t0
+
+                    if resp.status_code == 200:
+                        data = resp.json()
+                        sentences = data.get("sentences", [])
+                        result = "".join(s.get("trans", "") for s in sentences if isinstance(s, dict)).strip()
+                        if result:
+                            chunk_result = result
+                            total_success_latency += t_call
+                            break
+                    elif resp.status_code == 429:
+                        wait = (attempt + 1) * 3.0
+                        print(f"[oss_google_translate] Rate-limited (429). Waiting {wait}s...")
+                        time.sleep(wait)
+                    else:
+                        last_error = f"HTTP {resp.status_code}"
+                        print(f"[oss_google_translate] Attempt {attempt + 1}/{retries} returned HTTP {resp.status_code}.")
+                        time.sleep(1.5)
+                except Exception as e:
+                    last_error = e
+                    print(f"[oss_google_translate] Attempt {attempt + 1}/{retries} failed ({e}).")
+                    time.sleep(1.5)
+
+            if chunk_result is None:
+                raise RuntimeError(
+                    f"oss_google_translate failed after {retries} attempts "
+                    f"({source_iso} -> {target_iso}). Last error: {last_error}"
+                )
+            translated_chunks.append(chunk_result)
+
+        self.last_successful_latency = total_success_latency
+        return "\n\n".join(translated_chunks)
+
+    def translate_cloud(self, inp_text: str, output_lang: str, source_lang: str = "auto", retries: int = 3) -> str:
+        # 1. Primary: oss_google_translate (free Google Translate `client=at` POST endpoint)
+        try:
+            return self.oss_google_translate(
+                inp_text=inp_text,
+                output_lang=output_lang,
+                source_lang=source_lang,
+                retries=retries,
+            )
+        except Exception as e:
+            print(f"[translate_cloud] oss_google_translate failed ({e}).")
 
         # 2. Fallback to `translators` (bing -> alibaba -> baidu -> yandex)
         print("[translate_cloud] Falling back to translators (bing, alibaba, baidu, yandex)...")

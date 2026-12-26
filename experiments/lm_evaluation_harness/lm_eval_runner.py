@@ -25,7 +25,7 @@ def run_eval(
     fallback_keys=None,
     sleep_time=4.0,
     modal_url=None,
-    translation_backend="modal",
+    translation_backend="oss_google_translate",
     modal_batch_size=8,
     translation_max_new_tokens=1024,
 ):
@@ -141,7 +141,18 @@ def save_results(my_model, results, benchmark="mgsm_direct_es", passed_out_path=
 
     safe_model_id = str(my_model.model_id).replace("/", "__")
     if not passed_out_path:
-        out_path = f"../results/{safe_model_id}/{benchmark}.csv"
+        if my_model.routing_strategy == "native":
+            filename = f"{benchmark}.csv"
+        else:
+            backend = getattr(my_model, "translation_backend", "oss_google_translate")
+            backend_tag_map = {
+                "oss_google_translate": "gt",
+                "cloud": "gt",
+                "modal": "madlad",
+            }
+            tag = backend_tag_map.get(backend, backend)
+            filename = f"{benchmark}_{tag}_pivoted.csv"
+        out_path = f"../results/{safe_model_id}/{filename}"
     else:
         out_path = passed_out_path
     os.makedirs(os.path.dirname(out_path), exist_ok=True)

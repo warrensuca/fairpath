@@ -13,7 +13,7 @@ class MyCustomModel(LM):
         fallback_keys=None,
         sleep_time=4.0,
         modal_url=None,
-        translation_backend="modal",
+        translation_backend="oss_google_translate",
         modal_batch_size=8,
         translation_max_new_tokens=1024,
         **kwargs,

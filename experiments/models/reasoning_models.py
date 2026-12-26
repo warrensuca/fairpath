@@ -21,7 +21,7 @@ class Reasoning:
         is_instruct: bool = True,
         load_local: bool = False,
         modal_url: str | None = None,
-        translation_backend: str = "modal",
+        translation_backend: str = "oss_google_translate",
     ):
         #self.inp_text = inp_text
         self.model_id = model_id
@@ -129,11 +129,12 @@ class Reasoning:
         source_lang = self.translator.identify(prompt, format=lang_fmt)
         t_id = time.perf_counter() - t_id0
 
-        translate_fn = (
-            self.translator.translate_modal
-            if self.translation_backend == "modal"
-            else self.translator.translate_cloud
-        )
+        if self.translation_backend == "oss_google_translate":
+            translate_fn = self.translator.oss_google_translate
+        elif self.translation_backend == "modal":
+            translate_fn = self.translator.translate_modal
+        else:
+            translate_fn = self.translator.translate_cloud
 
         # Step 1: Translate prompt to EN
         translated_text = translate_fn(prompt, source_lang=source_lang, output_lang="en")
