@@ -1,12 +1,18 @@
-import type ChatAdapter from './adaptors';
+import {
+  type default as ChatAdapter,
+  queryLatestElement,
+  replaceResponseElement,
+  restoreResponseElement,
+} from './adaptors';
 
 /**
  * DeepSeek (chat.deepseek.com)
- * - Conversation & root: textarea with placeholder="Message DeepSeek" (and/or its sibling/child div)
+ * - Composer: textarea with placeholder="Message DeepSeek" (and/or adjacent div)
+ * - Response: element with class "ds-markdown ds-assistant-message-main-content"
  */
 export class DeepSeekAdapter implements ChatAdapter {
   readonly site = 'deepseek' as const;
-  readonly defaultModel = 'gemini/gemini-3.5-flash-lite';
+  readonly defaultModel = 'deepseek/deepseek-v4.1-flash';
 
   private getTextarea(): HTMLTextAreaElement | null {
     return (
@@ -24,11 +30,9 @@ export class DeepSeekAdapter implements ChatAdapter {
   extractQuestion(): string | null {
     const textarea = this.getTextarea();
     if (textarea) {
-      // 1. Standard textarea value
       const val = (textarea.value || '').trim();
       if (val.length > 0) return val;
 
-      // 2. Fallback: mirror/sibling div directly under the textarea's container
       const nextEl = textarea.nextElementSibling;
       if (nextEl instanceof HTMLElement) {
         const siblingText = (nextEl.innerText || nextEl.textContent || '').trim();
@@ -48,7 +52,6 @@ export class DeepSeekAdapter implements ChatAdapter {
     if (!textarea) return;
     textarea.focus();
 
-    // Use native value setter so React controlled <textarea> picks up the change
     const nativeSetter = Object.getOwnPropertyDescriptor(
       window.HTMLTextAreaElement.prototype,
       'value'
@@ -61,5 +64,27 @@ export class DeepSeekAdapter implements ChatAdapter {
 
     textarea.dispatchEvent(new Event('input', { bubbles: true }));
     textarea.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  getLatestResponseElement(): HTMLElement | null {
+    return queryLatestElement([
+      '.ds-markdown.ds-assistant-message-main-content',
+      '.ds-assistant-message-main-content',
+      '.ds-markdown',
+    ]);
+  }
+
+  extractLatestResponse(): string | null {
+    const el = this.getLatestResponseElement();
+    const text = el ? (el.innerText || el.textContent || '').trim() : '';
+    return text.length > 0 ? text : null;
+  }
+
+  replaceLatestResponse(translatedText: string): boolean {
+    return replaceResponseElement(this.getLatestResponseElement(), translatedText);
+  }
+
+  restoreLatestResponse(): boolean {
+    return restoreResponseElement(this.getLatestResponseElement());
   }
 }

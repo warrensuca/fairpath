@@ -382,16 +382,17 @@ class FairPathRouter:
         model_id: str = "gemini/gemini-3.5-flash-lite",
         task_type: str = "other",
         lam: float = 500.0,
+        tau: float = 0.05,
         translation_price_per_million_chars: float = 0.0,
     ) -> dict[str, Any]:
         """
-        End-to-end Model-Agnostic Relative Advantage Inference:
+        End-to-end Model-Agnostic Relative Advantage Inference with UX friction threshold tau:
           1. Extract structural features + Joshi ordinal language tier
           2. Estimate native (C_n) and pivot (C_p) costs from pricing.csv
           3. Predict 3-class relative probabilities [P(tie), P(native_wins), P(pivot_wins)]
           4. Compute delta_p = P(pivot_wins) - P(native_wins) and P(pivot_wins | disagree)
           5. Compute delta_EU = delta_p - lambda * (C_p - C_n)
-          6. Route to 'pivot' if delta_EU > 0 else 'native'
+          6. Route to 'pivot' if delta_EU > tau else 'native'
         """
         feats = extract_features(question=question, language=language, task_type=task_type)
         X_one = pd.DataFrame([feats])[FEATURE_COLS]
@@ -410,10 +411,17 @@ class FairPathRouter:
         p_disagree = float(p_dis_arr[0])
         p_piv_given_disagree = float(p_piv_cond_arr[0])
 
-        delta_c, delta_eu, decision = compute_relative_expected_utility(delta_p, c_n, c_p, lam=lam)
+        delta_c, delta_eu, decision = compute_relative_expected_utility(
+            delta_p, c_n, c_p, lam=lam, tau=tau
+        )
+        suppressed_by_friction = bool(decision == "native" and delta_eu > 0.0 and tau > 0.0)
+        pivot_recommended = bool(decision == "pivot" and delta_p > 0.05)
 
         return {
             "route": decision,
+            "pivot_recommended": pivot_recommended,
+            "suppressed_by_friction": suppressed_by_friction,
+            "tau": float(tau),
             "delta_p": round(delta_p, 4),
             "p_disagree": round(p_disagree, 4),
             "p_pivot_given_disagree": round(p_piv_given_disagree, 4),

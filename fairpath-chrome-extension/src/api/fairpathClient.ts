@@ -1,6 +1,8 @@
 export interface DecisionMetadata {
   route: 'native' | 'pivot';
   model_recommended_route: 'native' | 'pivot';
+  pivot_recommended: boolean;
+  suppressed_by_friction: boolean;
   route_overridden: boolean;
   delta_p: number;
   p_disagree: number;
@@ -13,6 +15,7 @@ export interface DecisionMetadata {
   delta_cost_usd: number;
   delta_eu: number;
   lambda: number;
+  tau: number;
   language: string;
   language_auto_detected: boolean;
   model_id: string;
@@ -67,6 +70,20 @@ export interface HealthResponse {
   available_models: string[];
 }
 
+export interface TranslateResponse {
+  request_id: string;
+  original_text: string;
+  translated_text: string;
+  source_language: string;
+  language_auto_detected: boolean;
+  target_language: string;
+  translator: string;
+  latency_seconds: {
+    translation: number;
+    wall_clock: number;
+  };
+}
+
 async function getSessionId(): Promise<string> {
   if (typeof chrome !== 'undefined' && chrome.storage?.local) {
     const stored = await chrome.storage.local.get('fairpath_session_id');
@@ -96,6 +113,7 @@ export async function requestRoutedQuestion(
     model: string;
     task_type: string;
     lam: number;
+    tau: number;
   }
 ): Promise<RoutedQuestionResponse> {
   const sessionId = await getSessionId();
@@ -111,6 +129,7 @@ export async function requestRoutedQuestion(
       model: params.model,
       task_type: params.task_type,
       lam: params.lam,
+      tau: params.tau,
     }),
   });
 
@@ -150,4 +169,90 @@ export async function sendFeedback(
   if (!res.ok) {
     throw new Error(`Feedback failed (HTTP ${res.status})`);
   }
+}
+
+export async function translateText(
+  apiBaseUrl: string,
+  params: {
+    q: string;
+    source_language?: string | null;
+    target_language: string;
+  }
+): Promise<TranslateResponse> {
+  const sessionId = await getSessionId();
+  const res = await fetch(`${apiBaseUrl.replace(/\/$/, '')}/translate`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Session-ID': sessionId,
+    },
+    body: JSON.stringify({
+      q: params.q,
+      source_language: params.source_language || null,
+      target_language: params.target_language,
+    }),
+  });
+
+  if (!res.ok) {
+    let detail = `HTTP ${res.status}`;
+    try {
+      const errBody = await res.json();
+      detail = typeof errBody.detail === 'string' ? errBody.detail : JSON.stringify(errBody.detail);
+    } catch {
+      // keep status string
+    }
+    throw new Error(detail);
+  }
+
+  return res.json();
+}
+
+export interface TranslateBatchResponse {
+  request_id: string;
+  translated_texts: string[];
+  count: number;
+  source_language: string;
+  language_auto_detected: boolean;
+  target_language: string;
+  translator: string;
+  latency_seconds: {
+    translation: number;
+    wall_clock: number;
+  };
+}
+
+export async function translateTextBatch(
+  apiBaseUrl: string,
+  params: {
+    texts: string[];
+    source_language?: string | null;
+    target_language: string;
+  }
+): Promise<TranslateBatchResponse> {
+  const sessionId = await getSessionId();
+  const res = await fetch(`${apiBaseUrl.replace(/\/$/, '')}/translate`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Session-ID': sessionId,
+    },
+    body: JSON.stringify({
+      texts: params.texts,
+      source_language: params.source_language || null,
+      target_language: params.target_language,
+    }),
+  });
+
+  if (!res.ok) {
+    let detail = `HTTP ${res.status}`;
+    try {
+      const errBody = await res.json();
+      detail = typeof errBody.detail === 'string' ? errBody.detail : JSON.stringify(errBody.detail);
+    } catch {
+      // keep status string
+    }
+    throw new Error(detail);
+  }
+
+  return res.json();
 }

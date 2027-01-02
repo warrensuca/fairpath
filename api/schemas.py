@@ -30,14 +30,24 @@ class AskRequest(BaseModel):
         ge=0.0,
         description="Expected-utility cost tradeoff parameter lambda (EU = p - lambda * C).",
     )
+    tau: float = Field(
+        default=0.05,
+        ge=0.0,
+        le=0.5,
+        description="UX friction threshold tau (pivot only if delta_EU > tau).",
+    )
     force_route: Literal["native", "pivot"] | None = Field(
         default=None,
         description="Optional manual route override for A/B testing or user preference.",
     )
 
 
-class TranslateQuestionRequest(BaseModel):
-    q: str = Field(..., min_length=1, description="Input text/question to translate.")
+class TranslateRequest(BaseModel):
+    q: str | None = Field(default=None, description="Single input text to translate.")
+    texts: list[str] | None = Field(
+        default=None,
+        description="Batch of DOM text-node strings to translate in-place while preserving 1-to-1 order.",
+    )
     source_language: str | None = Field(
         default=None,
         description="Optional source ISO language code. Auto-detected if omitted.",
@@ -66,6 +76,12 @@ class RoutedQuestionRequest(BaseModel):
         default=500.0,
         ge=0.0,
         description="Expected-utility cost tradeoff parameter lambda.",
+    )
+    tau: float = Field(
+        default=0.05,
+        ge=0.0,
+        le=0.5,
+        description="UX friction threshold tau (pivot only if delta_EU > tau).",
     )
 
 
@@ -105,6 +121,8 @@ class FeedbackRequest(BaseModel):
 
 class DecisionMetadata(BaseModel):
     route: Literal["native", "pivot"]
+    pivot_recommended: bool = False
+    suppressed_by_friction: bool = False
     route_overridden: bool = False
     delta_p: float
     p_disagree: float
@@ -113,6 +131,7 @@ class DecisionMetadata(BaseModel):
     delta_cost_usd: float
     delta_eu: float
     lambda_value: float
+    tau: float
     language: str
     language_auto_detected: bool
     model_id: str

@@ -161,14 +161,15 @@ def compute_relative_expected_utility(
     c_native_usd: float,
     c_pivot_usd: float,
     lam: float = 0.0,
+    tau: float = 0.0,
 ) -> tuple[float, float, str]:
     """
-    Model-agnostic relative expected utility:
+    Model-agnostic relative expected utility with UX friction threshold tau:
       delta_C  = C_p - C_n
       delta_EU = delta_p - lambda * delta_C
-      Route    = 'pivot' if delta_EU > 0 else 'native'
+      Route    = 'pivot' if delta_EU > tau else 'native'
     """
     delta_c = float(c_pivot_usd) - float(c_native_usd)
     delta_eu = float(delta_p) - float(lam) * delta_c
-    route = "pivot" if delta_eu > 0.0 else "native"
+    route = "pivot" if delta_eu > float(tau) else "native"
     return delta_c, delta_eu, route

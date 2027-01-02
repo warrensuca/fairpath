@@ -37,7 +37,7 @@ from schemas import (
     AskRequest,
     FeedbackRequest,
     RoutedQuestionRequest,
-    TranslateQuestionRequest,
+    TranslateRequest,
 )
 from tracking import FeedbackStore, RateLimitResult, SlidingWindowRateLimiter, UsageTracker
 
@@ -189,6 +189,7 @@ def _build_decision_metadata(
     model_id: str,
     task_type: str,
     lam: float,
+    tau: float = 0.05,
     force_route: str | None = None,
 ) -> dict[str, Any]:
     try:
@@ -198,6 +199,7 @@ def _build_decision_metadata(
             model_id=model_id,
             task_type=task_type,
             lam=lam,
+            tau=tau,
         )
         pricing = state.router.cost_estimator.get_pricing(model_id)
     except KeyError as e:
@@ -210,6 +212,8 @@ def _build_decision_metadata(
     return {
         "route": chosen_route,
         "model_recommended_route": raw["route"],
+        "pivot_recommended": raw["pivot_recommended"],
+        "suppressed_by_friction": raw["suppressed_by_friction"],
         "route_overridden": force_route is not None and force_route != raw["route"],
         "delta_p": raw["delta_p"],
         "p_disagree": raw["p_disagree"],
@@ -218,6 +222,7 @@ def _build_decision_metadata(
         "delta_cost_usd": round(raw["delta_cost_usd"], 8),
         "delta_eu": round(raw["delta_eu"], 6),
         "lambda": lam,
+        "tau": tau,
         "language": language,
         "language_auto_detected": auto_detected,
         "model_id": model_id,
@@ -283,6 +288,7 @@ def route_only(
     model: str = Query(default="gemini/gemini-3.5-flash-lite", description="Model ID for cost math."),
     task_type: str = Query(default="other", description="Task/domain category."),
     lam: float = Query(default=500.0, ge=0.0, description="Expected-utility tradeoff lambda."),
+    tau: float = Query(default=0.05, ge=0.0, le=0.5, description="UX friction threshold tau."),
     x_session_id: str | None = Header(default=None),
 ):
     client_id = _get_client_id(request, x_session_id)
@@ -290,7 +296,7 @@ def route_only(
 
     t0 = time.perf_counter()
     lang, auto_detected = _resolve_language(q, language)
-    decision = _build_decision_metadata(q, lang, auto_detected, model, task_type, lam)
+    decision = _build_decision_metadata(q, lang, auto_detected, model, task_type, lam, tau=tau)
     elapsed = round(time.perf_counter() - t0, 4)
 
     session_usage = state.usage_tracker.record(
@@ -312,11 +318,11 @@ def route_only(
 
 
 # ---------------------------------------------------------------------------
-# 4. POST /translated_question
+# 4. POST /translate (supports single `q` OR batched `texts` for DOM text nodes)
 # ---------------------------------------------------------------------------
-@app.post("/translated_question")
-def translated_question(
-    payload: TranslateQuestionRequest,
+@app.post("/translate")
+def translate_text(
+    payload: TranslateRequest,
     request: Request,
     response: Response,
     x_session_id: str | None = Header(default=None),
@@ -324,7 +330,45 @@ def translated_question(
     client_id = _get_client_id(request, x_session_id)
     rl = _enforce_rate_limit(client_id, group="translate", response=response)
 
+    if payload.texts is None and (not payload.q or not payload.q.strip()):
+        raise HTTPException(status_code=400, detail="Provide either 'q' (string) or 'texts' (list of strings).")
+
     t0 = time.perf_counter()
+
+    # Batch mode for DOM Node.TEXT_NODE in-place translation
+    if payload.texts is not None:
+        sample_for_detect = " ".join(t for t in payload.texts if t and t.strip())[:1000]
+        src_lang, auto_detected = _resolve_language(sample_for_detect or "hello", payload.source_language)
+        try:
+            translated_list = state.reasoning.translator.oss_google_translate_batch(
+                texts=payload.texts,
+                output_lang=payload.target_language,
+                source_lang=src_lang,
+            )
+        except Exception as e:
+            raise HTTPException(status_code=502, detail=f"Batch translation failed: {e}")
+
+        wall_elapsed = round(time.perf_counter() - t0, 4)
+        trans_elapsed = round(getattr(state.reasoning.translator, "last_successful_latency", wall_elapsed), 4)
+        session_usage = state.usage_tracker.record(
+            client_id=client_id,
+            endpoint="POST /translate",
+            latency_seconds=trans_elapsed,
+        )
+        return {
+            "request_id": str(uuid.uuid4()),
+            "translated_texts": translated_list,
+            "count": len(translated_list),
+            "source_language": src_lang,
+            "language_auto_detected": auto_detected,
+            "target_language": payload.target_language,
+            "translator": "oss_google_translate",
+            "latency_seconds": {"translation": trans_elapsed, "wall_clock": wall_elapsed},
+            "rate_limit": {"limit": rl.limit, "remaining": rl.remaining, "reset_seconds": rl.reset_seconds},
+            "session_usage": session_usage,
+        }
+
+    # Single-string mode
     src_lang, auto_detected = _resolve_language(payload.q, payload.source_language)
     try:
         translated = state.reasoning.translator.oss_google_translate(
@@ -340,14 +384,14 @@ def translated_question(
 
     session_usage = state.usage_tracker.record(
         client_id=client_id,
-        endpoint="POST /translated_question",
+        endpoint="POST /translate",
         latency_seconds=trans_elapsed,
     )
 
     return {
         "request_id": str(uuid.uuid4()),
-        "original_question": payload.q,
-        "translated_question": translated,
+        "original_text": payload.q,
+        "translated_text": translated,
         "source_language": src_lang,
         "language_auto_detected": auto_detected,
         "target_language": payload.target_language,
@@ -374,7 +418,7 @@ def routed_question(
     t0 = time.perf_counter()
     lang, auto_detected = _resolve_language(payload.q, payload.language)
     decision = _build_decision_metadata(
-        payload.q, lang, auto_detected, payload.model, payload.task_type, payload.lam
+        payload.q, lang, auto_detected, payload.model, payload.task_type, payload.lam, tau=payload.tau
     )
 
     was_translated = False
@@ -451,6 +495,7 @@ def ask(
         payload.model,
         payload.task_type,
         payload.lam,
+        tau=payload.tau,
         force_route=payload.force_route,
     )
 

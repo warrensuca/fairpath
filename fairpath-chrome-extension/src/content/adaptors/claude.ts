@@ -1,8 +1,16 @@
-import { type default as ChatAdapter, extractParagraphText, insertParagraphText } from './adaptors';
+import {
+  type default as ChatAdapter,
+  extractParagraphText,
+  insertParagraphText,
+  queryLatestElement,
+  replaceResponseElement,
+  restoreResponseElement,
+} from './adaptors';
 
 /**
  * Claude (claude.ai)
- * - Conversation & root: div with aria-label="Write your prompt to Claude" and role="textbox" containing <p>
+ * - Composer: div with aria-label="Write your prompt to Claude" and role="textbox" containing <p>
+ * - Response: container with data-cds="AssistantMessage"
  */
 export class ClaudeAdapter implements ChatAdapter {
   readonly site = 'claude' as const;
@@ -24,5 +32,26 @@ export class ClaudeAdapter implements ChatAdapter {
 
   insertText(text: string): void {
     insertParagraphText(this.getComposer(), text);
+  }
+
+  getLatestResponseElement(): HTMLElement | null {
+    return queryLatestElement([
+      '[data-cds="AssistantMessage"]',
+      '[data-testid*="assistant-message"]',
+    ]);
+  }
+
+  extractLatestResponse(): string | null {
+    const el = this.getLatestResponseElement();
+    const text = el ? (el.innerText || el.textContent || '').trim() : '';
+    return text.length > 0 ? text : null;
+  }
+
+  replaceLatestResponse(translatedText: string): boolean {
+    return replaceResponseElement(this.getLatestResponseElement(), translatedText);
+  }
+
+  restoreLatestResponse(): boolean {
+    return restoreResponseElement(this.getLatestResponseElement());
   }
 }

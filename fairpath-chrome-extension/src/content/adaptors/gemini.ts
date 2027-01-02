@@ -1,9 +1,16 @@
-import { type default as ChatAdapter, extractParagraphText, insertParagraphText } from './adaptors';
+import {
+  type default as ChatAdapter,
+  extractParagraphText,
+  insertParagraphText,
+  queryLatestElement,
+  replaceResponseElement,
+  restoreResponseElement,
+} from './adaptors';
 
 /**
  * Gemini (gemini.google.com)
- * - In conversation: div with aria-label="Enter a prompt for Gemini" / data-placeholder="Ask Gemini" and class "ql-editor" containing <p>
- * - At root: div with class "ql-editor" containing <p>
+ * - Composer: div.ql-editor (with aria-label="Enter a prompt for Gemini" in convo, or div.ql-editor at root)
+ * - Response: div with id containing "model-response-message" or class containing "model-response-message-content"
  */
 export class GeminiAdapter implements ChatAdapter {
   readonly site = 'gemini' as const;
@@ -26,5 +33,26 @@ export class GeminiAdapter implements ChatAdapter {
 
   insertText(text: string): void {
     insertParagraphText(this.getComposer(), text);
+  }
+
+  getLatestResponseElement(): HTMLElement | null {
+    return queryLatestElement([
+      'div[id*="model-response-message"]',
+      '[class*="model-response-message-content"]',
+    ]);
+  }
+
+  extractLatestResponse(): string | null {
+    const el = this.getLatestResponseElement();
+    const text = el ? (el.innerText || el.textContent || '').trim() : '';
+    return text.length > 0 ? text : null;
+  }
+
+  replaceLatestResponse(translatedText: string): boolean {
+    return replaceResponseElement(this.getLatestResponseElement(), translatedText);
+  }
+
+  restoreLatestResponse(): boolean {
+    return restoreResponseElement(this.getLatestResponseElement());
   }
 }

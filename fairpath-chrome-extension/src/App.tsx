@@ -7,6 +7,7 @@ import {
   requestRoutedQuestion,
   type RoutedQuestionResponse,
   sendFeedback,
+  translateTextBatch,
 } from './api/fairpathClient';
 
 const DEFAULT_API_URL = 'http://localhost:8000';
@@ -119,11 +120,15 @@ function buildDecisionInsights(d: DecisionMetadata): string[] {
 
   if (d.route === 'pivot') {
     points.push(
-      `English pivot won on relative expected utility (ΔEU ${d.delta_eu >= 0 ? '+' : ''}${d.delta_eu.toFixed(4)} at λ = ${d.lambda}).`
+      `English pivot cleared friction threshold τ = ${d.tau.toFixed(2)} (ΔEU ${d.delta_eu >= 0 ? '+' : ''}${d.delta_eu.toFixed(4)} at λ = ${d.lambda}).`
+    );
+  } else if (d.suppressed_by_friction) {
+    points.push(
+      `Native is good to go: pivot's edge (ΔEU +${d.delta_eu.toFixed(4)}) stayed below your friction threshold τ = ${d.tau.toFixed(2)}.`
     );
   } else {
     points.push(
-      `Native won on relative expected utility (ΔEU ${d.delta_eu.toFixed(4)} at λ = ${d.lambda}).`
+      `Native won on relative expected utility (ΔEU ${d.delta_eu.toFixed(4)} <= τ = ${d.tau.toFixed(2)} at λ = ${d.lambda}).`
     );
   }
 
@@ -173,8 +178,11 @@ function App() {
   const [language, setLanguage] = useState('');
   const [taskType, setTaskType] = useState('other');
   const [lam, setLam] = useState(500);
+  const [tau, setTau] = useState(0.05);
 
   const [loading, setLoading] = useState(false);
+  const [translatingResp, setTranslatingResp] = useState(false);
+  const [responseTranslated, setResponseTranslated] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [result, setResult] = useState<RoutedQuestionResponse | null>(null);
@@ -182,9 +190,10 @@ function App() {
 
   useEffect(() => {
     if (typeof chrome !== 'undefined' && chrome.storage?.local) {
-      chrome.storage.local.get(['fairpath_api_url', 'fairpath_lam', 'fairpath_model']).then((s) => {
+      chrome.storage.local.get(['fairpath_api_url', 'fairpath_lam', 'fairpath_tau', 'fairpath_model']).then((s) => {
         if (typeof s.fairpath_api_url === 'string' && s.fairpath_api_url) setApiBaseUrl(s.fairpath_api_url);
         if (typeof s.fairpath_lam === 'number') setLam(s.fairpath_lam);
+        if (typeof s.fairpath_tau === 'number') setTau(s.fairpath_tau);
         if (typeof s.fairpath_model === 'string' && s.fairpath_model) setModel(s.fairpath_model);
       });
     }
@@ -205,50 +214,94 @@ function App() {
     checkApiHealth(apiBaseUrl);
   }, [apiBaseUrl, checkApiHealth]);
 
-  const readFromActiveTab = useCallback(async () => {
-    setError(null);
-    setStatusMsg(null);
+  const detectSiteFromUrl = (url?: string): string | null => {
+    if (!url) return null;
+    try {
+      const host = new URL(url).hostname.toLowerCase();
+      if (host.includes('gemini.google.com')) return 'gemini';
+      if (host.includes('deepseek.com')) return 'deepseek';
+      if (host.includes('chatgpt.com') || host.includes('chat.openai.com')) return 'chatgpt';
+      if (host.includes('claude.ai')) return 'claude';
+    } catch {
+      return null;
+    }
+    return null;
+  };
+
+  const syncActiveTab = useCallback(async (silent = false) => {
+    if (!silent) {
+      setError(null);
+      setStatusMsg(null);
+    }
     if (typeof chrome === 'undefined' || !chrome.tabs?.query) {
-      setError('Chrome tabs API unavailable outside extension context');
+      if (!silent) setError('Chrome tabs API unavailable outside extension context');
       return;
     }
     try {
       const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
       if (!tab?.id) {
-        setError('No active browser tab found');
+        setActiveSite(null);
+        if (!silent) setError('No active browser tab found');
         return;
       }
+
+      // Immediately reflect site from tab.url before typing or content script response
+      const urlSite = detectSiteFromUrl(tab.url);
+      setActiveSite(urlSite);
+      setResponseTranslated(false);
+
+      if (!urlSite) {
+        if (!silent) setError('Open Gemini, DeepSeek, ChatGPT, or Claude to read composer text');
+        return;
+      }
+
       const resp = await chrome.tabs.sendMessage(tab.id, { type: 'GET_COMPOSER_TEXT' });
       if (!resp?.ok) {
-        setActiveSite(null);
-        setError(resp?.error || 'Open Gemini, DeepSeek, ChatGPT, or Claude to read composer text');
+        if (!silent) setError(resp?.error || 'Could not read composer text');
         return;
       }
       setActiveSite(resp.site);
       if (resp.text) {
         setQuestion(resp.text);
-        setStatusMsg(`Read ${resp.text.length} chars from ${SITE_LABELS[resp.site] || resp.site}`);
-      } else {
+        if (!silent) setStatusMsg(`Read ${resp.text.length} chars from ${SITE_LABELS[resp.site] || resp.site}`);
+      } else if (!silent) {
         setStatusMsg(`Connected to ${SITE_LABELS[resp.site] || resp.site}, composer empty`);
       }
     } catch {
-      setError('Could not reach page script. Reload the chat tab after installing FairPath');
+      if (!silent) setError('Could not reach page script. Reload the chat tab after installing FairPath');
     }
   }, []);
 
-  useEffect(() => {
-    readFromActiveTab();
-    if (typeof chrome === 'undefined' || !chrome.runtime?.onMessage) return;
+  const readFromActiveTab = useCallback(() => syncActiveTab(false), [syncActiveTab]);
 
-    const listener = (message: { type?: string; site?: string; text?: string }) => {
+  useEffect(() => {
+    syncActiveTab(true);
+    if (typeof chrome === 'undefined') return;
+
+    const msgListener = (message: { type?: string; site?: string; text?: string }) => {
       if (message?.type === 'COMPOSER_TEXT_UPDATED') {
         if (message.site) setActiveSite(message.site);
         if (typeof message.text === 'string') setQuestion(message.text);
       }
     };
-    chrome.runtime.onMessage.addListener(listener);
-    return () => chrome.runtime.onMessage.removeListener(listener);
-  }, [readFromActiveTab]);
+    const onTabActivated = () => {
+      syncActiveTab(true);
+    };
+    const onTabUpdated = (_tabId: number, changeInfo: { status?: string; url?: string }) => {
+      if (changeInfo.status === 'complete' || changeInfo.url) {
+        syncActiveTab(true);
+      }
+    };
+
+    chrome.runtime?.onMessage?.addListener(msgListener);
+    chrome.tabs?.onActivated?.addListener(onTabActivated);
+    chrome.tabs?.onUpdated?.addListener(onTabUpdated);
+    return () => {
+      chrome.runtime?.onMessage?.removeListener(msgListener);
+      chrome.tabs?.onActivated?.removeListener(onTabActivated);
+      chrome.tabs?.onUpdated?.removeListener(onTabUpdated);
+    };
+  }, [syncActiveTab]);
 
   const handleAnalyzeAndRoute = async (e: FormEvent) => {
     e.preventDefault();
@@ -268,6 +321,7 @@ function App() {
         model,
         task_type: taskType,
         lam,
+        tau,
       });
       setResult(resp);
     } catch (err) {
@@ -320,11 +374,75 @@ function App() {
     }
   };
 
-  const saveSettings = (newUrl: string, newLam: number, newModel: string) => {
+  const handleTranslateLatestResponse = async () => {
+    const targetLang = result?.decision.language || language;
+    if (!targetLang || targetLang.toLowerCase() === 'en') {
+      setError('Select or detect a non-English target language first');
+      return;
+    }
+    if (typeof chrome === 'undefined' || !chrome.tabs?.query) {
+      setError('Chrome tabs API unavailable outside extension context');
+      return;
+    }
+
+    setTranslatingResp(true);
+    setError(null);
+    setStatusMsg(null);
+    try {
+      const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+      if (!tab?.id) throw new Error('No active browser tab found');
+
+      const resp = await chrome.tabs.sendMessage(tab.id, { type: 'GET_LATEST_RESPONSE_NODES' });
+      if (!resp?.ok || !Array.isArray(resp.texts) || resp.texts.length === 0) {
+        throw new Error(resp?.error || 'No translatable text nodes found in latest response');
+      }
+
+      const translated = await translateTextBatch(apiBaseUrl, {
+        texts: resp.texts,
+        source_language: 'en',
+        target_language: targetLang,
+      });
+
+      const applied = await chrome.tabs.sendMessage(tab.id, {
+        type: 'APPLY_TRANSLATED_NODES',
+        texts: translated.translated_texts,
+      });
+      if (!applied?.ok) {
+        throw new Error(applied?.error || 'Failed to update response text nodes in page DOM');
+      }
+
+      setResponseTranslated(true);
+      setStatusMsg(
+        `Translated ${applied.updatedCount} text nodes to ${targetLang.toUpperCase()} (${translated.latency_seconds.translation.toFixed(2)}s)`
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Back-translation failed');
+    } finally {
+      setTranslatingResp(false);
+    }
+  };
+
+  const handleRestoreLatestResponse = async () => {
+    if (typeof chrome === 'undefined' || !chrome.tabs?.query) return;
+    try {
+      const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+      if (!tab?.id) return;
+      const res = await chrome.tabs.sendMessage(tab.id, { type: 'RESTORE_LATEST_RESPONSE' });
+      if (res?.ok) {
+        setResponseTranslated(false);
+        setStatusMsg('Restored original assistant response');
+      }
+    } catch {
+      setError('Could not restore original response');
+    }
+  };
+
+  const saveSettings = (newUrl: string, newLam: number, newTau: number, newModel: string) => {
     if (typeof chrome !== 'undefined' && chrome.storage?.local) {
       chrome.storage.local.set({
         fairpath_api_url: newUrl,
         fairpath_lam: newLam,
+        fairpath_tau: newTau,
         fairpath_model: newModel,
       });
     }
@@ -384,7 +502,7 @@ function App() {
               value={apiBaseUrl}
               onChange={(e) => {
                 setApiBaseUrl(e.target.value);
-                saveSettings(e.target.value, lam, model);
+                saveSettings(e.target.value, lam, tau, model);
               }}
               placeholder="http://localhost:8000"
             />
@@ -431,7 +549,7 @@ function App() {
               value={model}
               onChange={(e) => {
                 setModel(e.target.value);
-                saveSettings(apiBaseUrl, lam, e.target.value);
+                saveSettings(apiBaseUrl, lam, tau, e.target.value);
               }}
             >
               {availableModels.map((m) => (
@@ -496,10 +614,31 @@ function App() {
               onChange={(e) => {
                 const v = Number(e.target.value);
                 setLam(v);
-                saveSettings(apiBaseUrl, v, model);
+                saveSettings(apiBaseUrl, v, tau, model);
               }}
             />
           </div>
+        </div>
+
+        <div>
+          <label className="fp-label" htmlFor="tau-slider">
+            <span>Friction threshold τ (min ΔEU to pivot)</span>
+            <span className="fp-mono-num">{tau.toFixed(2)}</span>
+          </label>
+          <input
+            id="tau-slider"
+            className="fp-range"
+            type="range"
+            min={0}
+            max={0.2}
+            step={0.01}
+            value={tau}
+            onChange={(e) => {
+              const v = Number(e.target.value);
+              setTau(v);
+              saveSettings(apiBaseUrl, lam, v, model);
+            }}
+          />
         </div>
 
         <button
@@ -516,14 +655,58 @@ function App() {
         {statusMsg && !error && <div className="fp-notice">{statusMsg}</div>}
       </form>
 
+      {/* Back-translate latest assistant response in-place */}
+      {activeSite && (
+        <section className="fp-panel">
+          <div className="fp-panel-header">
+            <h2 className="fp-heading">Latest response</h2>
+            <span className="fp-site-tag">
+              Target: {(result?.decision.language || language || 'detect first').toUpperCase()}
+            </span>
+          </div>
+          <div className="fp-row">
+            <button
+              type="button"
+              className="fp-btn fp-btn-primary"
+              style={{ flex: 1 }}
+              disabled={translatingResp}
+              aria-busy={translatingResp}
+              onClick={handleTranslateLatestResponse}
+            >
+              {translatingResp && <span className="fp-spinner" aria-hidden="true" />}
+              {translatingResp
+                ? 'Translating response'
+                : `Translate response to ${(result?.decision.language || language || 'native').toUpperCase()}`}
+            </button>
+            {responseTranslated && (
+              <button
+                type="button"
+                className="fp-btn fp-btn-outline"
+                onClick={handleRestoreLatestResponse}
+              >
+                Restore
+              </button>
+            )}
+          </div>
+        </section>
+      )}
+
       {result && decision && (
         <>
           <section className="fp-decision">
             <div className="fp-decision-top">
               <div>
-                <h2 className="fp-route-verdict">
-                  {decision.route === 'pivot' ? 'Pivot to English' : 'Keep native'}
-                </h2>
+                <div className="fp-verdict-row">
+                  <h2 className="fp-route-verdict">
+                    {decision.route === 'pivot' ? 'Pivot to English' : 'Keep native'}
+                  </h2>
+                  {decision.pivot_recommended && (
+                    <span className="fp-rec-badge">Pivot recommended</span>
+                  )}
+                  {decision.route === 'native' && (
+                    <span className="fp-quiet-badge">Good to go</span>
+                  )}
+                </div>
                 <div className="fp-route-signature">
                   <IconRoute />
                   <span>

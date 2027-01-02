@@ -386,6 +386,95 @@ class Translator:
         self.last_successful_latency = total_success_latency
         return "\n\n".join(translated_chunks)
 
+    def oss_google_translate_batch(
+        self,
+        texts: list[str],
+        output_lang: str,
+        source_lang: str = "auto",
+        retries: int = 3,
+        timeout: float = 15.0,
+        max_chunk_chars: int = 4000,
+    ) -> list[str]:
+        """
+        Translate a list of DOM text-node strings in batched requests using an indexed
+        sentinel delimiter, falling back to per-item translation only if a delimiter is
+        dropped by MT. Preserves exact 1-to-1 length and order.
+        """
+        if not texts:
+            self.last_successful_latency = 0.0
+            return []
+
+        target_iso = normalize_language_code(output_lang)
+        source_iso = "auto" if source_lang in ("auto", None, "") else normalize_language_code(source_lang)
+        if source_iso != "auto" and source_iso == target_iso:
+            self.last_successful_latency = 0.0
+            return list(texts)
+
+        # Pack non-empty items into chunks under max_chunk_chars
+        outputs = list(texts)
+        non_empty = [i for i, t in enumerate(texts) if isinstance(t, str) and t.strip()]
+        if not non_empty:
+            self.last_successful_latency = 0.0
+            return outputs
+
+        batches: list[list[int]] = []
+        cur_batch: list[int] = []
+        cur_len = 0
+        for idx in non_empty:
+            item_len = len(texts[idx]) + 20
+            if cur_batch and cur_len + item_len > max_chunk_chars:
+                batches.append(cur_batch)
+                cur_batch = [idx]
+                cur_len = item_len
+            else:
+                cur_batch.append(idx)
+                cur_len += item_len
+        if cur_batch:
+            batches.append(cur_batch)
+
+        import re as _re
+        total_latency = 0.0
+
+        for batch in batches:
+            if len(batch) == 1:
+                idx = batch[0]
+                outputs[idx] = self.oss_google_translate(
+                    texts[idx], output_lang=output_lang, source_lang=source_lang, retries=retries, timeout=timeout
+                )
+                total_latency += self.last_successful_latency
+                continue
+
+            # Join with numeric sentinel markers that survive MT intact
+            joined = "\n".join(f"[[FP{k}]]\n{texts[idx]}" for k, idx in enumerate(batch))
+            translated_joined = self.oss_google_translate(
+                joined, output_lang=output_lang, source_lang=source_lang, retries=retries, timeout=timeout
+            )
+            total_latency += self.last_successful_latency
+
+            # Parse back by sentinel index
+            parts = _re.split(r"\[\[\s*FP(\d+)\s*\]\]", translated_joined)
+            parsed: dict[int, str] = {}
+            for pos in range(1, len(parts) - 1, 2):
+                try:
+                    k = int(parts[pos])
+                    parsed[k] = parts[pos + 1].strip()
+                except ValueError:
+                    continue
+
+            if len(parsed) == len(batch) and all(k in parsed for k in range(len(batch))):
+                for k, idx in enumerate(batch):
+                    outputs[idx] = parsed[k]
+            else:
+                # Fallback: translate items in this batch individually to guarantee 1-to-1 alignment
+                for idx in batch:
+                    outputs[idx] = self.oss_google_translate(
+                        texts[idx], output_lang=output_lang, source_lang=source_lang, retries=retries, timeout=timeout
+                    )
+                    total_latency += self.last_successful_latency
+
+        self.last_successful_latency = total_latency
+        return outputs
+
     def translate_cloud(self, inp_text: str, output_lang: str, source_lang: str = "auto", retries: int = 3) -> str:
         # 1. Primary: oss_google_translate (free Google Translate `client=at` POST endpoint)
         try:
