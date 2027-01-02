@@ -101,6 +101,28 @@ function IconThumbUp() {
   );
 }
 
+function IconChevron({ open }: { open: boolean }) {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      style={{
+        transform: open ? 'rotate(180deg)' : 'rotate(0deg)',
+        transition: 'transform 140ms cubic-bezier(0.2, 0, 0, 1)',
+      }}
+      aria-hidden="true"
+    >
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  );
+}
+
 function IconThumbDown() {
   return (
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -186,6 +208,7 @@ function App() {
   const [error, setError] = useState<string | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [result, setResult] = useState<RoutedQuestionResponse | null>(null);
+  const [showInsights, setShowInsights] = useState(false);
   const [feedbackSent, setFeedbackSent] = useState<string | null>(null);
 
   useEffect(() => {
@@ -717,13 +740,7 @@ function App() {
                 </div>
               </div>
               <div className="fp-meta-stack">
-                <span>
-                  {decision.language.toUpperCase()}
-                  {decision.language_auto_detected ? ' · auto' : ''}
-                </span>
-                <span>
-                  Tier {decision.features.language_tier} · {decision.features.script}
-                </span>
+                <span>~{Math.round(decision.relative_probabilities.tie * 100)}% chance both routes tie</span>
               </div>
             </div>
 
@@ -756,134 +773,146 @@ function App() {
           </section>
 
           <section className="fp-panel">
-            <h2 className="fp-heading">Why this decision</h2>
+            <button
+              type="button"
+              className="fp-fold-trigger"
+              aria-expanded={showInsights}
+              onClick={() => setShowInsights((v) => !v)}
+            >
+              <span className="fp-heading">Why this decision</span>
+              <IconChevron open={showInsights} />
+            </button>
 
-            <ul className="fp-insight-list">
-              {insights.map((line, i) => (
-                <li key={i}>{line}</li>
-              ))}
-            </ul>
+            {showInsights && (
+              <div className="fp-fold-body">
+                <ul className="fp-insight-list">
+                  {insights.map((line, i) => (
+                    <li key={i}>{line}</li>
+                  ))}
+                </ul>
 
-            <div className="fp-compare">
-              <div className={`fp-stat ${decision.route === 'native' ? 'is-winner' : ''}`}>
-                <div className="fp-stat-label">Native</div>
-                <div className="fp-stat-figure">
-                  {((1 - decision.p_pivot_given_disagree) * 100).toFixed(1)}%
+                <div className="fp-subheading">Relative outcome share</div>
+                <div className="fp-stacked-bar" role="img" aria-label="Relative outcome distribution">
+                  <div
+                    className="fp-seg-tie"
+                    style={{ width: `${decision.relative_probabilities.tie * 100}%` }}
+                    title={`Tie: ${(decision.relative_probabilities.tie * 100).toFixed(1)}%`}
+                  />
+                  <div
+                    className="fp-seg-native"
+                    style={{ width: `${decision.relative_probabilities.native_wins * 100}%` }}
+                    title={`Native wins: ${(decision.relative_probabilities.native_wins * 100).toFixed(1)}%`}
+                  />
+                  <div
+                    className="fp-seg-pivot"
+                    style={{ width: `${decision.relative_probabilities.pivot_wins * 100}%` }}
+                    title={`Pivot wins: ${(decision.relative_probabilities.pivot_wins * 100).toFixed(1)}%`}
+                  />
                 </div>
-                <div className="fp-stat-meta">Win share on disagree</div>
-                <div className="fp-stat-meta">Cost ${decision.estimated_cost_usd.native.toFixed(6)}</div>
-                <div className="fp-stat-meta">
-                  {Math.round(decision.estimated_tokens.native.input)} in /{' '}
-                  {Math.round(decision.estimated_tokens.native.output)} out tok
+
+                <div className="fp-legend">
+                  <span className="fp-legend-item">
+                    <span className="fp-swatch fp-seg-tie" />
+                    Tie {(decision.relative_probabilities.tie * 100).toFixed(1)}%
+                  </span>
+                  <span className="fp-legend-item">
+                    <span className="fp-swatch fp-seg-native" />
+                    Native {(decision.relative_probabilities.native_wins * 100).toFixed(1)}%
+                  </span>
+                  <span className="fp-legend-item">
+                    <span className="fp-swatch fp-seg-pivot" />
+                    Pivot {(decision.relative_probabilities.pivot_wins * 100).toFixed(1)}%
+                  </span>
                 </div>
-              </div>
 
-              <div className={`fp-stat ${decision.route === 'pivot' ? 'is-winner' : ''}`}>
-                <div className="fp-stat-label">English pivot</div>
-                <div className="fp-stat-figure">
-                  {(decision.p_pivot_given_disagree * 100).toFixed(1)}%
-                </div>
-                <div className="fp-stat-meta">
-                  Δp {decision.delta_p >= 0 ? '+' : ''}
-                  {(decision.delta_p * 100).toFixed(2)}% · ΔEU {decision.delta_eu >= 0 ? '+' : ''}
-                  {decision.delta_eu.toFixed(4)}
-                </div>
-                <div className="fp-stat-meta">Cost ${decision.estimated_cost_usd.pivot.toFixed(6)}</div>
-                <div className="fp-stat-meta">
-                  {Math.round(decision.estimated_tokens.pivot.input)} in /{' '}
-                  {Math.round(decision.estimated_tokens.pivot.output)} out tok
-                </div>
-              </div>
-            </div>
-
-            <div className="fp-subheading">Relative outcome share</div>
-            <div className="fp-stacked-bar" role="img" aria-label="Relative outcome distribution">
-              <div
-                className="fp-seg-tie"
-                style={{ width: `${decision.relative_probabilities.tie * 100}%` }}
-                title={`Tie: ${(decision.relative_probabilities.tie * 100).toFixed(1)}%`}
-              />
-              <div
-                className="fp-seg-native"
-                style={{ width: `${decision.relative_probabilities.native_wins * 100}%` }}
-                title={`Native wins: ${(decision.relative_probabilities.native_wins * 100).toFixed(1)}%`}
-              />
-              <div
-                className="fp-seg-pivot"
-                style={{ width: `${decision.relative_probabilities.pivot_wins * 100}%` }}
-                title={`Pivot wins: ${(decision.relative_probabilities.pivot_wins * 100).toFixed(1)}%`}
-              />
-            </div>
-
-            <div className="fp-legend">
-              <span className="fp-legend-item">
-                <span className="fp-swatch fp-seg-tie" />
-                Tie {(decision.relative_probabilities.tie * 100).toFixed(1)}%
-              </span>
-              <span className="fp-legend-item">
-                <span className="fp-swatch fp-seg-native" />
-                Native {(decision.relative_probabilities.native_wins * 100).toFixed(1)}%
-              </span>
-              <span className="fp-legend-item">
-                <span className="fp-swatch fp-seg-pivot" />
-                Pivot {(decision.relative_probabilities.pivot_wins * 100).toFixed(1)}%
-              </span>
-            </div>
-
-            <div className="fp-signals">
-              <div className="fp-signal-item">
-                <span className="fp-signal-k">Length</span>
-                <span className="fp-signal-v">{decision.features.question_length} ch</span>
-              </div>
-              <div className="fp-signal-item">
-                <span className="fp-signal-k">Sentences</span>
-                <span className="fp-signal-v">{decision.features.sentence_count}</span>
-              </div>
-              <div className="fp-signal-item">
-                <span className="fp-signal-k">LaTeX</span>
-                <span className="fp-signal-v">{(decision.features.latex_density * 100).toFixed(1)}%</span>
-              </div>
-              <div className="fp-signal-item">
-                <span className="fp-signal-k">Math</span>
-                <span className="fp-signal-v">{(decision.features.math_symbol_density * 100).toFixed(1)}%</span>
-              </div>
-              <div className="fp-signal-item">
-                <span className="fp-signal-k">Digits</span>
-                <span className="fp-signal-v">{(decision.features.number_density * 100).toFixed(1)}%</span>
-              </div>
-              <div className="fp-signal-item">
-                <span className="fp-signal-k">Code</span>
-                <span className="fp-signal-v">{(decision.features.code_density * 100).toFixed(1)}%</span>
-              </div>
-            </div>
-
-            <div className="fp-feedback">
-              {feedbackSent ? (
-                <span>{feedbackSent}</span>
-              ) : (
-                <>
-                  <span>Decision helpful?</span>
-                  <div className="fp-row">
-                    <button
-                      type="button"
-                      className="fp-btn fp-btn-outline fp-btn-compact"
-                      onClick={() => handleFeedback(true)}
-                    >
-                      <IconThumbUp />
-                      Yes
-                    </button>
-                    <button
-                      type="button"
-                      className="fp-btn fp-btn-outline fp-btn-compact"
-                      onClick={() => handleFeedback(false)}
-                    >
-                      <IconThumbDown />
-                      No
-                    </button>
+                <div className="fp-compare">
+                  <div className={`fp-stat ${decision.route === 'native' ? 'is-winner' : ''}`}>
+                    <div className="fp-stat-label">Native</div>
+                    <div className="fp-stat-figure">
+                      {((1 - decision.p_pivot_given_disagree) * 100).toFixed(1)}%
+                    </div>
+                    <div className="fp-stat-meta">Win share on disagree</div>
+                    <div className="fp-stat-meta">Cost ${decision.estimated_cost_usd.native.toFixed(6)}</div>
+                    <div className="fp-stat-meta">
+                      {Math.round(decision.estimated_tokens.native.input)} in /{' '}
+                      {Math.round(decision.estimated_tokens.native.output)} out tok
+                    </div>
                   </div>
-                </>
-              )}
-            </div>
+
+                  <div className={`fp-stat ${decision.route === 'pivot' ? 'is-winner' : ''}`}>
+                    <div className="fp-stat-label">English pivot</div>
+                    <div className="fp-stat-figure">
+                      {(decision.p_pivot_given_disagree * 100).toFixed(1)}%
+                    </div>
+                    <div className="fp-stat-meta">
+                      Δp {decision.delta_p >= 0 ? '+' : ''}
+                      {(decision.delta_p * 100).toFixed(2)}% · ΔEU {decision.delta_eu >= 0 ? '+' : ''}
+                      {decision.delta_eu.toFixed(4)}
+                    </div>
+                    <div className="fp-stat-meta">Cost ${decision.estimated_cost_usd.pivot.toFixed(6)}</div>
+                    <div className="fp-stat-meta">
+                      {Math.round(decision.estimated_tokens.pivot.input)} in /{' '}
+                      {Math.round(decision.estimated_tokens.pivot.output)} out tok
+                    </div>
+                  </div>
+                </div>
+
+                <div className="fp-signals">
+                  <div className="fp-signal-item">
+                    <span className="fp-signal-k">Length</span>
+                    <span className="fp-signal-v">{decision.features.question_length} ch</span>
+                  </div>
+                  <div className="fp-signal-item">
+                    <span className="fp-signal-k">Sentences</span>
+                    <span className="fp-signal-v">{decision.features.sentence_count}</span>
+                  </div>
+                  <div className="fp-signal-item">
+                    <span className="fp-signal-k">LaTeX</span>
+                    <span className="fp-signal-v">{(decision.features.latex_density * 100).toFixed(1)}%</span>
+                  </div>
+                  <div className="fp-signal-item">
+                    <span className="fp-signal-k">Math</span>
+                    <span className="fp-signal-v">{(decision.features.math_symbol_density * 100).toFixed(1)}%</span>
+                  </div>
+                  <div className="fp-signal-item">
+                    <span className="fp-signal-k">Digits</span>
+                    <span className="fp-signal-v">{(decision.features.number_density * 100).toFixed(1)}%</span>
+                  </div>
+                  <div className="fp-signal-item">
+                    <span className="fp-signal-k">Code</span>
+                    <span className="fp-signal-v">{(decision.features.code_density * 100).toFixed(1)}%</span>
+                  </div>
+                </div>
+
+                <div className="fp-feedback">
+                  {feedbackSent ? (
+                    <span>{feedbackSent}</span>
+                  ) : (
+                    <>
+                      <span>Decision helpful?</span>
+                      <div className="fp-row">
+                        <button
+                          type="button"
+                          className="fp-btn fp-btn-outline fp-btn-compact"
+                          onClick={() => handleFeedback(true)}
+                        >
+                          <IconThumbUp />
+                          Yes
+                        </button>
+                        <button
+                          type="button"
+                          className="fp-btn fp-btn-outline fp-btn-compact"
+                          onClick={() => handleFeedback(false)}
+                        >
+                          <IconThumbDown />
+                          No
+                        </button>
+                      </div>
+                    </>
+                  )}
+                </div>
+              </div>
+            )}
           </section>
         </>
       )}

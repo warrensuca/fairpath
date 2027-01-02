@@ -446,6 +446,38 @@
 }
 
 /* Insights Ledger */
+.fp-fold-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--fp-plum);
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform 120ms var(--fp-ease), opacity 140ms ease;
+}
+
+.fp-fold-trigger:active {
+  transform: scale(0.97);
+}
+
+.fp-fold-trigger:focus-visible {
+  outline: 2px solid var(--fp-plum);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.fp-fold-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--fp-plum-hairline);
+}
+
 .fp-insight-list {
   margin: 0;
   padding-left: 16px;

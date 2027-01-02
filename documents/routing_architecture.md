@@ -125,18 +125,55 @@ To prevent API failover timeouts, retry sleeps, and cold-start overhead from ske
 - Computes:
   $$C = \frac{T_{\text{input}} P_{\text{input}} + T_{\text{output}} P_{\text{output}}}{10^6} + C_{\text{translation}}$$
 
-### 6.2 7-Step `FairPathRouter.route()` Pipeline
-1. Receive `(question, language, model_id, task_type, lam)`.
+### 6.2 `FairPathRouter.route()` Inference Flow
+1. Receive `(question, language, model_id, task_type, lam, tau)`.
 2. Extract 9 structural + ordinal tier features via `extract_features()`.
-3. Estimate `(C_n, C_p)` via `CostEstimator.estimate_route_costs()`.
-4. Predict 4-class probabilities `P(0..3)` via fitted `XGBClassifier`.
-5. Derive $p_n = P(0)+P(2)$ and $p_p = P(0)+P(3)$.
-6. Compute $EU_n = p_n - \lambda C_n$ and $EU_p = p_p - \lambda C_p$.
-7. Return `"pivot"` if $EU_p > EU_n$ else `"native"`, along with full diagnostic metadata.
+3. Estimate `(C_n, C_p)` via `CostEstimator.estimate_route_costs()` (46 models in `ml/pricing.csv`).
+4. Predict 3-class relative probabilities `[P(tie), P(native_wins), P(pivot_wins)]` via fitted `XGBClassifier`.
+5. Derive $\Delta p = P(\text{pivot\_wins}) - P(\text{native\_wins})$ and $P(\text{pivot\_wins} \mid \text{disagree})$.
+6. Compute $\Delta EU = \Delta p - \lambda (C_p - C_n)$.
+7. Return `"pivot"` if $\Delta EU > \tau$ else `"native"`, along with `pivot_recommended` ($\Delta p > 5\%$), `suppressed_by_friction`, and full diagnostic metadata.
 
 ---
 
-## 7. Benchmark Output & Ablation Naming (`lm_eval_runner.py`)
+## 7. FastAPI Production Service (`api/`)
+
+Built across `api/main.py`, `api/schemas.py`, and `api/tracking.py`:
+
+| Endpoint | Role |
+| :--- | :--- |
+| **Startup (`lifespan`)** | Loads `ml/fairpath_router.joblib`, instantiates `Reasoning(translation_backend="oss_google_translate")`, and loads/caches 5-fold CV metrics (`ml/offline_metrics.json`) |
+| **`GET /health`** | Reports service status, `model_loaded`, `translation_backend`, and all 46 `available_models` from `ml/pricing.csv` |
+| **`GET /metrics`** | Returns offline 5-fold CV metrics, live aggregate + per-session/IP token & USD usage, and feedback summary |
+| **`GET /route`** | Auto-detects language if omitted and returns full transparent relative-advantage decision metadata without calling the LLM |
+| **`POST /translate`** | Translates either a single string (`q`) or a batched DOM `Node.TEXT_NODE` array (`texts`, using `[[FPk]]` sentinels with per-item fallback) via `oss_google_translate` |
+| **`POST /routed_question`** | Routes `(q, language, model, task_type, lam, tau)` and translates to English if `"pivot"`, returning `routed_question`, `was_translated`, and full decision metadata |
+| **`POST /ask`** | End-to-end route + LLM execution (`route_cloud_generate` or `native_cloud_generate`) with actual token & USD cost calculation from `pricing.csv` |
+| **`POST /feedback`** | Logs helpfulness, latency issues, and route overrides to append-only `api/feedback_log.jsonl` |
+
+- **Rate Limiting & Usage Tracking (`api/tracking.py`)**: Thread-safe `SlidingWindowRateLimiter` keyed by `X-Session-ID` or client IP (`X-RateLimit-*` headers, `HTTP 429` + `Retry-After`), per-client `UsageTracker` paired with `pricing.csv` cost math, and optional `FAIRPATH_MAX_SESSION_COST_USD` budget enforcement (`HTTP 402`).
+
+---
+
+## 8. Chrome Extension Architecture (`fairpath-chrome-extension/`)
+
+Manifest V3 extension (`React 19`, `TypeScript`, `Vite`) integrating live chat web apps with the FairPath API:
+
+- **Background Service Worker (`src/background/index.ts`)**: Stateless MV3 worker configuring `chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true })` and `Command/Ctrl+Shift+O`.
+- **URL-Based Site Adaptors (`src/content/adaptors/`)**:
+  - **Gemini** (`gemini.google.com`): Composer `div.ql-editor`; latest response `div[id*="model-response-message"]` / `[class*="model-response-message-content"]`.
+  - **DeepSeek** (`chat.deepseek.com`): Composer `textarea[placeholder*="Message DeepSeek"]`; latest response `.ds-markdown.ds-assistant-message-main-content`.
+  - **ChatGPT** (`chatgpt.com`, `chat.openai.com`): Composer `div[role="textbox"][aria-label*="Ask ChatGPT"]`; latest response `[data-message-author-role="assistant"] div.markdown.prose`.
+  - **Claude** (`claude.ai`): Composer `div[role="textbox"][aria-label*="Write your prompt to Claude"]`; latest response `[data-cds="AssistantMessage"]`.
+- **In-Place `TreeWalker` (`Node.TEXT_NODE`) Back-Translation**:
+  - Walks the latest assistant response with `document.createTreeWalker(root, NodeFilter.SHOW_TEXT)`, skipping `<code>`, `<pre>`, `<svg>`, `<math>`, `.katex`, `.MathJax`, `<script>`, and `<style>`.
+  - Sends extracted text-node strings in one batched `POST /translate` (`texts: [...]`) request and writes results directly back to `node.nodeValue` (preserving leading/trailing whitespace and all markdown/code/math DOM structure), with lossless 1-click **Restore** via a `WeakMap` snapshot.
+- **Pre-Typing Tab Detection**: Event-driven `chrome.tabs.onActivated` and `chrome.tabs.onUpdated` listeners update the active site badge and composer reader immediately upon switching tabs with zero polling overhead.
+- **Side Panel UI (`src/App.tsx`, `src/App.css`)**: Strict 60-30-10 Lilac (`#c9bbd8`) / Deep Plum (`#3f0820`) / Bone (`#f9efdb`) monospace interface with configurable $\lambda$ and $\tau$ sliders, `Pivot recommended` badge ($\Delta p > 5\%$), `~[tie]% chance both routes tie` summary, and a foldable **Why this decision** breakdown.
+
+---
+
+## 9. Benchmark Output & Ablation Naming (`lm_eval_runner.py`)
 
 `save_results()` automatically aggregates both single tasks (`mgsm_direct_*`) and multi-subtask group tasks (`mmlu_prox_lite_*` across 14 domains), and auto-names CSVs by strategy and translator backend for clean ablations:
 - Native: `results/{model}/{benchmark}.csv`
@@ -145,21 +182,19 @@ To prevent API failover timeouts, retry sleeps, and cold-start overhead from ske
 
 ---
 
-## 8. Libraries & Dependencies Used
+## 10. Libraries & Dependencies Used
 
-| Library | Role in Routing & Translation Architecture |
+| Library | Role in Routing, API & Extension Architecture |
 | :--- | :--- |
+| `fastapi`, `uvicorn`, `pydantic` | Production REST API service (`api/main.py`), ASGI server, and typed request/response validation (`api/schemas.py`) |
+| `react`, `react-dom`, `vite`, `typescript`, `@types/chrome` | Manifest V3 Chrome extension side panel, content script bundling (`dist/content.js`, `dist/background.js`), and typed Chrome APIs |
 | `lm-eval` (`lm-evaluation-harness`) | Standardized benchmark execution (`simple_evaluate`), task loading (`mgsm_direct_*`, `mmlu_prox_lite_*`), and custom model interface (`lm_eval.api.model.LM`, `@register_model`) |
 | `litellm` | Provider-agnostic LLM API client (`litellm.completion`) for Gemini cloud inference, retries, and token usage extraction |
 | `requests` | HTTP `POST`/`GET` client for `oss_google_translate` (`client=at`), Modal FastAPI batch endpoint, and Lingva REST v1 fallback |
 | `lingua-language-detector` (`lingua`) | Offline language identification (`LanguageDetectorBuilder`) constrained to the 11 MGSM benchmark languages |
 | `modal` | Serverless GPU deployment (`@app.cls`, `@modal.enter`, `@modal.fastapi_endpoint`, `@modal.method`, `modal.Volume`, `modal.Cls.from_name`) for self-hosted `madlad400-3b-mt` |
-| `fastapi[standard]` | HTTP web endpoint layer inside the Modal container (`@modal.fastapi_endpoint(method="POST")`) |
-| `torch` | PyTorch GPU inference (`torch.inference_mode()`, `torch.bfloat16`, CUDA OOM recovery) for Modal MADLAD-400 and local NLLB-200 |
-| `transformers` | Model/tokenizer loading and generation (`AutoModelForSeq2SeqLM`, `AutoModelForCausalLM`, `AutoTokenizer`) for `google/madlad400-3b-mt` and local NLLB-200 |
-| `accelerate`, `sentencepiece`, `protobuf`, `bitsandbytes` | HuggingFace device placement (`device_map="auto"`), T5/MADLAD SentencePiece tokenization, and optional 8-bit quantization |
+| `torch`, `transformers`, `accelerate`, `sentencepiece`, `protobuf`, `bitsandbytes` | PyTorch GPU inference (`torch.inference_mode()`, `torch.bfloat16`, CUDA OOM recovery) and model loading for Modal MADLAD-400 and local NLLB-200 |
 | `translators` | Multi-engine fallback translation wrapper (`bing`, `alibaba`, `baidu`, `yandex`) |
 | `python-dotenv` | Loading API keys (`GEMINI_API_KEY`, `GEMINI_API_KEY_2..5`) and `MODAL_TRANSLATE_URL` from `.env` |
-| `pandas` | Benchmark result aggregation, CSV export (`save_results`), and pricing database loading (`ml/pricing.csv`) |
-| `joblib`, `xgboost`, `scikit-learn` | Loading and executing `FairPathRouter.route()` for ML-driven expected-utility routing |
-| `time`, `os`, `re`, `urllib.parse`, `pathlib` *(stdlib)* | Effective latency timing (`time.perf_counter`), rate-limit sleeps, URL encoding, and environment/file utilities |
+| `pandas`, `joblib`, `xgboost`, `scikit-learn` | Benchmark aggregation, `ml/pricing.csv` loading, and `FairPathRouter.route()` relative-advantage inference |
+| `time`, `os`, `re`, `uuid`, `threading`, `urllib.parse`, `pathlib` *(stdlib)* | Effective latency timing, thread-safe rate limiting & usage tracking, URL encoding, and file utilities |

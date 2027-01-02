@@ -96,3 +96,11 @@ Strict `lm-eval` regex parsers caused massive false negatives whenever a model o
   1. 4-level nested imports (`notebook → lm_eval_runner → custom_lm → reasoning_models → translation`) remained cached in `sys.modules`.
   2. `load_dotenv()` does not overwrite existing `os.environ` keys without `override=True`, and module-level `os.getenv()` is only evaluated at import time.
 - **Fix**: Added `%load_ext autoreload` / `%autoreload 2` to notebooks and documented kernel restarts / `load_dotenv(override=True)`.
+
+
+### 4.3 MGSM Duplicate `doc_id` Rows & `NaN` Token Cost Propagation
+- **Symptom**: Initial relative-advantage router training gave `cat__task_type_mgsm_math` an anomalous **36.4%** feature importance and produced `NaN` in `pivot_cost_usd` during the routing sweep.
+- **Root Cause**:
+  1. Each `mgsm_direct_*_pivoted.csv` contained **100 rows** (two copies of `doc_id` `0..49` from `lm-eval`'s `strict-match` and `flexible-extract` filters). The first 50 rows were mostly `0.0`, so `drop_duplicates(subset=["doc_id"])` kept the all-zero rows (`36%–43%`), teaching the router that Native always beat Pivot on MGSM (the opposite of true `84%–94%` accuracy).
+  2. In Python, `float(row["input_tokens_piv"] or 0.0)` evaluates `float("nan")` as truthy, letting `NaN` leak into `pivot_cost_usd`.
+- **Fix**: Deduplicated all 6 MGSM pivoted CSVs to 50 unique `doc_id`s, applied Unicode-digit/currency/bold numeric extraction (`84%–94%`), replaced `or 0.0` with explicit `pd.isna()` checks in `ml/dataset_builder.py`, and retrained `FairPathRouter`.

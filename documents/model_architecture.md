@@ -5,7 +5,7 @@
 FairPath uses a **decoupled two-stage decision architecture** for multilingual LLM routing:
 
 1. **Learned Relative Advantage Predictor (ML)**: A model-agnostic 3-class `XGBoost` classifier predicts relative route outcomes (`tie`, `native_wins`, `pivot_wins`) purely from ex-ante prompt and language features, deriving expected accuracy lift $\Delta p(x) = P(\text{pivot\_wins} \mid x) - P(\text{native\_wins} \mid x)$ without memorizing a single LLM's baseline accuracy.
-2. **Deterministic Cost Estimator + Relative Expected Utility Policy (Non-ML)**: An independent pricing module (`ml/pricing.csv`, 40 supported models) computes $\Delta C(x) = C_p(x) - C_n(x)$, and a configurable tradeoff parameter $\lambda$ selects Pivot whenever $\Delta EU(x) = \Delta p(x) - \lambda \Delta C(x) > 0$.
+2. **Deterministic Cost Estimator + Relative Expected Utility Policy (Non-ML)**: An independent pricing module (`ml/pricing.csv`, 46 supported models) computes $\Delta C(x) = C_p(x) - C_n(x)$, and configurable parameters $(\lambda, \tau)$ select Pivot only when $\Delta EU(x) = \Delta p(x) - \lambda \Delta C(x) > \tau$.
 
 ### Why Decouple Relative Advantage from Cost?
 - **Dynamic pricing resilience**: LLM token prices change frequently. If cost were baked into the training target, every price drop or $\lambda$ adjustment would require regenerating labels and retraining the classifier.
@@ -36,13 +36,17 @@ $$P(\text{disagree} \mid x) = \hat{P}(\text{pivot\_wins} \mid x) + \hat{P}(\text
 
 $$P(\text{pivot\_wins} \mid \text{disagree}, x) = \frac{\hat{P}(\text{pivot\_wins} \mid x)}{P(\text{disagree} \mid x)}$$
 
-### 2.3 Relative Expected Utility & Routing Rule
+### 2.3 Relative Expected Utility & UX Friction Threshold ($\tau$)
 
-Because $EU_p(x) > EU_n(x) \iff (p_p(x) - p_n(x)) - \lambda(C_p(x) - C_n(x)) > 0$, the routing decision depends **only** on $\Delta p(x)$ and $\Delta C(x) = C_p(x) - C_n(x)$:
+Because $EU_p(x) > EU_n(x) \iff (p_p(x) - p_n(x)) - \lambda(C_p(x) - C_n(x)) > 0$, the routing decision depends **only** on $\Delta p(x)$ and $\Delta C(x) = C_p(x) - C_n(x)$. To avoid nudging users to pivot when the gain is negligible, a configurable UX friction threshold $\tau \ge 0$ (default `0.05` in API/extension) is applied:
 
 $$\Delta EU(x) = \Delta p(x) - \lambda \bigl(C_p(x) - C_n(x)\bigr)$$
 
-$$\text{Route}(x) = \begin{cases} \text{Pivot} & \text{if } \Delta EU(x) > 0 \\ \text{Native} & \text{if } \Delta EU(x) \leq 0 \end{cases}$$
+$$\text{Route}(x) = \begin{cases} \text{Pivot} & \text{if } \Delta EU(x) > \tau \\ \text{Native (Good to go)} & \text{if } \Delta EU(x) \leq \tau \end{cases}$$
+
+Two UX flags are returned alongside `route`:
+- `pivot_recommended`: `True` only when `route == "pivot"` **and** $\Delta p(x) > 5\%$ (`0.05`), triggering the **Pivot recommended** badge in the extension UI.
+- `suppressed_by_friction`: `True` when $0 < \Delta EU(x) \le \tau$ (a tiny pivot edge intentionally suppressed to protect UX).
 
 ---
 
@@ -57,13 +61,13 @@ flowchart LR
     E --> F["Relative Advantage\nΔp = P(pivot_wins) - P(native_wins)"]
 
     A --> G["CostEstimator (ml/cost_estimator.py)"]
-    H["ml/pricing.csv (40 models)"] --> G
+    H["ml/pricing.csv (46 models)"] --> G
     G --> I["Cost Difference\nΔC = C_p - C_n (USD)"]
 
     F --> J["Relative Expected Utility\nΔEU = Δp - λ·ΔC"]
     I --> J
-    K["Configurable λ"] --> J
-    J --> L{"ΔEU > 0?"}
+    K["Configurable λ, τ"] --> J
+    J --> L{"ΔEU > τ?"}
     L -- Yes --> M["Route: English Pivot"]
     L -- No --> N["Route: Native"]
 ```
