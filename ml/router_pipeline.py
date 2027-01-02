@@ -1,6 +1,20 @@
 """
-FairPath — 4-Class Correctness Classifier, Grouped Evaluation, Calibration & Inference Pipeline.
-Implements Sections 1, 3, 7, 8, and 9 of the FairPath Model Pipeline Specifications.
+FairPath — Model-Agnostic Relative Advantage Router (Δp = p_pivot - p_native).
+
+Instead of learning a single LLM's absolute accuracy (both_correct vs both_incorrect),
+this pipeline collapses ties into class 0 and predicts relative route outcomes:
+  0: tie          (both_correct OR both_incorrect — model-agnostic)
+  1: native_wins  (native correct, pivot incorrect)
+  2: pivot_wins   (pivot correct, native incorrect)
+
+From P(0), P(1), P(2):
+  delta_p                 = P(pivot_wins) - P(native_wins)   in [-1, 1]
+  p_disagree              = P(pivot_wins) + P(native_wins)   in [0, 1]
+  p_pivot_given_disagree  = P(pivot_wins) / p_disagree       in [0, 1]
+
+Expected-utility routing rule (independent of baseline model accuracy):
+  delta_EU = delta_p - lambda * (C_pivot - C_native)
+  Route    = 'pivot' if delta_EU > 0 else 'native'
 """
 from __future__ import annotations
 
@@ -19,49 +33,70 @@ from sklearn.metrics import (
     classification_report,
     confusion_matrix,
     f1_score,
+    mean_absolute_error,
     precision_score,
     recall_score,
+    roc_auc_score,
+    root_mean_squared_error,
 )
 from sklearn.model_selection import GroupKFold, GroupShuffleSplit
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder
 from sklearn.utils.class_weight import compute_sample_weight
 
-from cost_estimator import CostEstimator, compute_expected_utility
+from cost_estimator import CostEstimator, compute_relative_expected_utility
 from features import CATEGORICAL_FEATURES, FEATURE_COLS, NUMERIC_FEATURES, extract_features
 
-CLASS_LABELS = {
-    0: "both_correct",
-    1: "both_incorrect",
-    2: "native_only",
-    3: "pivot_only",
+RELATIVE_CLASS_LABELS = {
+    0: "tie",
+    1: "native_wins",
+    2: "pivot_wins",
 }
+# Backwards-compatible alias
+CLASS_LABELS = RELATIVE_CLASS_LABELS
 
 DEFAULT_MODEL_PATH = Path(__file__).resolve().parent / "fairpath_router.joblib"
 
 
-def derive_route_probs(probs: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+def build_relative_target(df: pd.DataFrame) -> np.ndarray:
     """
-    From 4-class probabilities P(0..3), derive individual route correctness probabilities:
-      p_n = P(0) + P(2)
-      p_p = P(0) + P(3)
+    Map (native_correct, pivot_correct) -> 3-class relative outcome:
+      0: tie (both correct or both incorrect)
+      1: native_wins
+      2: pivot_wins
     """
-    p_n = probs[:, 0] + probs[:, 2]
-    p_p = probs[:, 0] + probs[:, 3]
-    return p_n, p_p
+    nat = df["native_correct"].astype(int).to_numpy()
+    piv = df["pivot_correct"].astype(int).to_numpy()
+    delta = piv - nat
+    return np.where(delta == -1, 1, np.where(delta == 1, 2, 0))
+
+
+def derive_relative_advantage(probs: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """
+    From 3-class relative probabilities [P(tie), P(native_wins), P(pivot_wins)], derive:
+      delta_p                = P(pivot_wins) - P(native_wins)
+      p_disagree             = P(pivot_wins) + P(native_wins)
+      p_pivot_given_disagree = P(pivot_wins) / max(p_disagree, 1e-8)
+    """
+    p_nat_win = probs[:, 1]
+    p_piv_win = probs[:, 2]
+    delta_p = p_piv_win - p_nat_win
+    p_disagree = p_nat_win + p_piv_win
+    p_piv_given_disagree = p_piv_win / np.clip(p_disagree, 1e-8, 1.0)
+    return delta_p, p_disagree, p_piv_given_disagree
 
 
 def build_xgb_pipeline(
     xgb_params: dict[str, Any] | None = None,
     random_state: int = 42,
 ) -> Pipeline:
-    """Create the preprocessing + 4-class XGBoost pipeline."""
+    """Create preprocessing + 3-class model-agnostic relative-outcome XGBoost pipeline."""
     params = {
         "objective": "multi:softprob",
-        "num_class": 4,
+        "num_class": 3,
         "eval_metric": "mlogloss",
-        "n_estimators": 300,
-        "max_depth": 4,
+        "n_estimators": 250,
+        "max_depth": 3,
         "learning_rate": 0.05,
         "subsample": 0.8,
         "colsample_bytree": 0.8,
@@ -89,78 +124,112 @@ def build_xgb_pipeline(
 
 def evaluate_predictions(
     df_eval: pd.DataFrame,
-    y_true: np.ndarray,
+    y_rel_true: np.ndarray,
     probs: np.ndarray,
-    n_calib_bins: int = 10,
+    n_calib_bins: int = 8,
 ) -> dict[str, Any]:
     """
-    Compute Section 8 classification & probability calibration metrics:
-      - Overall accuracy, macro F1, weighted F1, per-class precision/recall/F1, confusion matrix
-      - Per-language accuracy & macro F1
-      - Brier scores for p_n, p_p, and multiclass Brier score
-      - Calibration reliability bin tables for p_n and p_p
+    Comprehensive diagnostics for the Model-Agnostic Relative Advantage Router:
+      - 3-class relative outcome accuracy, macro/weighted F1, multiclass Brier, confusion matrix
+      - Disagreement subset (pivot_wins vs native_wins): ROC-AUC, accuracy, macro F1, Brier score
+      - Direct Δp regression error: MAE & RMSE vs true Δy in {-1, 0, +1}
+      - Per-language disagreement AUC, accuracy, mean predicted Δp vs actual Δp
+      - Calibration bins for P(pivot_wins | disagree)
     """
     y_pred = np.argmax(probs, axis=1)
-    p_n, p_p = derive_route_probs(probs)
+    delta_p, p_disagree, p_piv_cond = derive_relative_advantage(probs)
+
     nat_true = df_eval["native_correct"].astype(int).to_numpy()
     piv_true = df_eval["pivot_correct"].astype(int).to_numpy()
+    delta_y_true = (piv_true - nat_true).astype(float)
 
-    # Multiclass Brier score: mean over samples of sum_k (p_k - y_k)^2
-    y_onehot = np.eye(4)[y_true]
+    # 3-class multiclass Brier score
+    y_onehot = np.eye(3)[y_rel_true]
     multiclass_brier = float(np.mean(np.sum((probs - y_onehot) ** 2, axis=1)))
 
-    brier_native = float(brier_score_loss(nat_true, p_n))
-    brier_pivot = float(brier_score_loss(piv_true, p_p))
+    # Disagreement subset evaluation (where route choice actually changes correctness)
+    dis_mask = y_rel_true != 0
+    y_dis_bin = (y_rel_true[dis_mask] == 2).astype(int)  # 1 = pivot_wins, 0 = native_wins
+    dis_scores = p_piv_cond[dis_mask]
+    dis_preds = (dis_scores > 0.5).astype(int)
 
-    # Reliability curves (calibration bins)
-    frac_pos_n, mean_pred_n = calibration_curve(nat_true, p_n, n_bins=n_calib_bins, strategy="quantile")
-    frac_pos_p, mean_pred_p = calibration_curve(piv_true, p_p, n_bins=n_calib_bins, strategy="quantile")
+    dis_auc = float(roc_auc_score(y_dis_bin, dis_scores)) if len(np.unique(y_dis_bin)) > 1 else 0.5
+    dis_acc = float(accuracy_score(y_dis_bin, dis_preds)) if len(y_dis_bin) else 0.0
+    dis_macro_f1 = float(f1_score(y_dis_bin, dis_preds, average="macro", zero_division=0)) if len(y_dis_bin) else 0.0
+    dis_brier = float(brier_score_loss(y_dis_bin, dis_scores)) if len(y_dis_bin) else 0.0
 
-    calib_native_df = pd.DataFrame({"mean_pred_prob": mean_pred_n, "observed_freq": frac_pos_n})
-    calib_pivot_df = pd.DataFrame({"mean_pred_prob": mean_pred_p, "observed_freq": frac_pos_p})
+    # Calibration curve on disagreement subset
+    if len(y_dis_bin) >= n_calib_bins:
+        frac_pos, mean_pred = calibration_curve(y_dis_bin, dis_scores, n_bins=n_calib_bins, strategy="quantile")
+        calib_dis_df = pd.DataFrame({"mean_pred_p_pivot_wins": mean_pred, "observed_pivot_win_rate": frac_pos})
+    else:
+        calib_dis_df = pd.DataFrame(columns=["mean_pred_p_pivot_wins", "observed_pivot_win_rate"])
 
-    # Per-language metrics
+    # Per-language breakdown
     per_lang_rows = []
     for lang, g_idx in df_eval.groupby("language").groups.items():
         mask = df_eval.index.isin(g_idx)
-        yl_true = y_true[mask]
+        yl_rel = y_rel_true[mask]
         yl_pred = y_pred[mask]
+        l_dis = yl_rel != 0
+        if l_dis.any() and len(np.unique(yl_rel[l_dis])) > 1:
+            ly_bin = (yl_rel[l_dis] == 2).astype(int)
+            l_scores = p_piv_cond[mask][l_dis]
+            l_auc = float(roc_auc_score(ly_bin, l_scores))
+            l_dis_acc = float(accuracy_score(ly_bin, (l_scores > 0.5).astype(int)))
+        else:
+            l_auc, l_dis_acc = float("nan"), float("nan")
+
         per_lang_rows.append({
             "language": lang,
             "n": int(mask.sum()),
-            "accuracy": accuracy_score(yl_true, yl_pred),
-            "macro_f1": f1_score(yl_true, yl_pred, average="macro", zero_division=0),
-            "brier_native": brier_score_loss(nat_true[mask], p_n[mask]),
-            "brier_pivot": brier_score_loss(piv_true[mask], p_p[mask]),
+            "n_disagree": int(l_dis.sum()),
+            "disagree_auc": l_auc,
+            "disagree_acc": l_dis_acc,
+            "mean_pred_delta_p": float(delta_p[mask].mean()),
+            "mean_actual_delta_p": float(delta_y_true[mask].mean()),
+            "rel_3class_acc": float(accuracy_score(yl_rel, yl_pred)),
         })
 
     return {
         "overall": {
-            "n": int(len(y_true)),
-            "accuracy": float(accuracy_score(y_true, y_pred)),
-            "macro_f1": float(f1_score(y_true, y_pred, average="macro", zero_division=0)),
-            "weighted_f1": float(f1_score(y_true, y_pred, average="weighted", zero_division=0)),
-            "macro_precision": float(precision_score(y_true, y_pred, average="macro", zero_division=0)),
-            "macro_recall": float(recall_score(y_true, y_pred, average="macro", zero_division=0)),
-            "multiclass_brier": multiclass_brier,
-            "brier_native": brier_native,
-            "brier_pivot": brier_pivot,
+            "n": int(len(y_rel_true)),
+            "n_disagree": int(dis_mask.sum()),
+            "disagree_rate": float(dis_mask.mean()),
+            "disagree_roc_auc": dis_auc,
+            "disagree_accuracy": dis_acc,
+            "disagree_macro_f1": dis_macro_f1,
+            "disagree_brier": dis_brier,
+            "delta_p_mae": float(mean_absolute_error(delta_y_true, delta_p)),
+            "delta_p_rmse": float(root_mean_squared_error(delta_y_true, delta_p)),
+            "rel_3class_accuracy": float(accuracy_score(y_rel_true, y_pred)),
+            "rel_3class_macro_f1": float(f1_score(y_rel_true, y_pred, average="macro", zero_division=0)),
+            "rel_3class_weighted_f1": float(f1_score(y_rel_true, y_pred, average="weighted", zero_division=0)),
+            "rel_3class_brier": multiclass_brier,
+            "mean_pred_delta_p": float(delta_p.mean()),
+            "mean_actual_delta_p": float(delta_y_true.mean()),
         },
         "classification_report": classification_report(
-            y_true,
+            y_rel_true,
             y_pred,
-            labels=[0, 1, 2, 3],
-            target_names=[CLASS_LABELS[i] for i in range(4)],
+            labels=[0, 1, 2],
+            target_names=[RELATIVE_CLASS_LABELS[i] for i in range(3)],
+            zero_division=0,
+        ),
+        "disagreement_report": classification_report(
+            y_dis_bin,
+            dis_preds,
+            labels=[0, 1],
+            target_names=["native_wins", "pivot_wins"],
             zero_division=0,
         ),
         "confusion_matrix": pd.DataFrame(
-            confusion_matrix(y_true, y_pred, labels=[0, 1, 2, 3]),
-            index=[f"true_{CLASS_LABELS[i]}" for i in range(4)],
-            columns=[f"pred_{CLASS_LABELS[i]}" for i in range(4)],
+            confusion_matrix(y_rel_true, y_pred, labels=[0, 1, 2]),
+            index=[f"true_{RELATIVE_CLASS_LABELS[i]}" for i in range(3)],
+            columns=[f"pred_{RELATIVE_CLASS_LABELS[i]}" for i in range(3)],
         ),
         "per_language": pd.DataFrame(per_lang_rows).sort_values("language").reset_index(drop=True),
-        "calibration_native": calib_native_df,
-        "calibration_pivot": calib_pivot_df,
+        "calibration_disagreement": calib_dis_df,
     }
 
 
@@ -170,25 +239,26 @@ def simulate_routing_policy(
     lambdas: list[float] | None = None,
 ) -> pd.DataFrame:
     """
-    Evaluate expected-utility routing across a sweep of lambda values against
-    Always-Native, Always-Pivot, and Oracle baselines.
+    Evaluate model-agnostic relative expected-utility routing across lambda values:
+      delta_EU = delta_p - lambda * (C_p - C_n)
+      Route    = 'pivot' if delta_EU > 0 else 'native'
     """
     if lambdas is None:
         lambdas = [0.0, 50.0, 200.0, 500.0, 1000.0, 5000.0]
 
-    p_n, p_p = derive_route_probs(probs)
+    delta_p, _, _ = derive_relative_advantage(probs)
     nat_ok = df_eval["native_correct"].astype(float).to_numpy()
     piv_ok = df_eval["pivot_correct"].astype(float).to_numpy()
     c_n = df_eval["native_cost_usd"].astype(float).to_numpy()
     c_p = df_eval["pivot_cost_usd"].astype(float).to_numpy()
+    delta_c = c_p - c_n
 
     oracle_ok = np.maximum(nat_ok, piv_ok)
 
     rows = []
     for lam in lambdas:
-        eu_n = p_n - lam * c_n
-        eu_p = p_p - lam * c_p
-        choose_pivot = eu_p > eu_n
+        delta_eu = delta_p - lam * delta_c
+        choose_pivot = delta_eu > 0.0
 
         routed_ok = np.where(choose_pivot, piv_ok, nat_ok)
         routed_cost = np.where(choose_pivot, c_p, c_n)
@@ -211,7 +281,7 @@ def simulate_routing_policy(
 
 
 class FairPathRouter:
-    """End-to-end FairPath 4-class correctness predictor + expected-utility router."""
+    """Model-agnostic Relative Advantage Router (Δp = P(pivot_wins) - P(native_wins))."""
 
     def __init__(
         self,
@@ -229,11 +299,11 @@ class FairPathRouter:
 
     def fit(self, df_train: pd.DataFrame) -> "FairPathRouter":
         X = df_train[FEATURE_COLS]
-        y = df_train["classification_target"].astype(int).to_numpy()
+        y_rel = build_relative_target(df_train)
         fit_kwargs = {}
         if self.use_balanced_weights:
-            fit_kwargs["classifier__sample_weight"] = compute_sample_weight("balanced", y)
-        self.pipeline.fit(X, y, **fit_kwargs)
+            fit_kwargs["classifier__sample_weight"] = compute_sample_weight("balanced", y_rel)
+        self.pipeline.fit(X, y_rel, **fit_kwargs)
         self.is_fitted = True
         return self
 
@@ -249,21 +319,21 @@ class FairPathRouter:
         random_state: int = 42,
     ) -> dict[str, Any]:
         """Train/test split strictly grouped by `question_id` (zero cross-language leakage)."""
+        y_rel = build_relative_target(df)
         splitter = GroupShuffleSplit(n_splits=1, test_size=test_size, random_state=random_state)
-        train_idx, test_idx = next(splitter.split(df, df["classification_target"], groups=df["question_id"]))
+        train_idx, test_idx = next(splitter.split(df, y_rel, groups=df["question_id"]))
 
         df_train = df.iloc[train_idx]
         df_test = df.iloc[test_idx]
 
-        # Verify zero question_id overlap between splits
         overlap = set(df_train["question_id"]).intersection(set(df_test["question_id"]))
         assert not overlap, f"Leakage detected: {len(overlap)} shared question_ids!"
 
         self.fit(df_train)
         probs = self.predict_proba(df_test)
-        y_test = df_test["classification_target"].astype(int).to_numpy()
+        y_test_rel = build_relative_target(df_test)
 
-        metrics = evaluate_predictions(df_test, y_test, probs)
+        metrics = evaluate_predictions(df_test, y_test_rel, probs)
         metrics["routing_sweep"] = simulate_routing_policy(df_test, probs)
         metrics["split_info"] = {
             "train_rows": len(df_train),
@@ -276,21 +346,34 @@ class FairPathRouter:
     def evaluate_grouped_cv(self, df: pd.DataFrame, n_splits: int = 5) -> dict[str, Any]:
         """Out-of-fold 5-fold GroupKFold cross-validation grouped by `question_id`."""
         gkf = GroupKFold(n_splits=n_splits)
-        oof_probs = np.zeros((len(df), 4), dtype=float)
-        y_all = df["classification_target"].astype(int).to_numpy()
+        oof_probs = np.zeros((len(df), 3), dtype=float)
+        y_rel_all = build_relative_target(df)
 
-        for train_idx, val_idx in gkf.split(df, y_all, groups=df["question_id"]):
+        for train_idx, val_idx in gkf.split(df, y_rel_all, groups=df["question_id"]):
             fold_model = build_xgb_pipeline(xgb_params=self.xgb_params, random_state=self.random_state)
-            X_tr, y_tr = df.iloc[train_idx][FEATURE_COLS], y_all[train_idx]
+            X_tr, y_tr = df.iloc[train_idx][FEATURE_COLS], y_rel_all[train_idx]
             fit_kwargs = {}
             if self.use_balanced_weights:
                 fit_kwargs["classifier__sample_weight"] = compute_sample_weight("balanced", y_tr)
             fold_model.fit(X_tr, y_tr, **fit_kwargs)
             oof_probs[val_idx] = fold_model.predict_proba(df.iloc[val_idx][FEATURE_COLS])
 
-        metrics = evaluate_predictions(df, y_all, oof_probs)
+        metrics = evaluate_predictions(df, y_rel_all, oof_probs)
         metrics["routing_sweep"] = simulate_routing_policy(df, oof_probs)
         return metrics
+
+    def feature_importances(self) -> pd.DataFrame:
+        """Return sorted feature importances from the fitted XGBoost model."""
+        if not self.is_fitted:
+            raise RuntimeError("FairPathRouter must be fitted first.")
+        prep = self.pipeline.named_steps["preprocessor"]
+        clf = self.pipeline.named_steps["classifier"]
+        names = prep.get_feature_names_out()
+        return (
+            pd.DataFrame({"feature": names, "importance": clf.feature_importances_})
+            .sort_values("importance", ascending=False)
+            .reset_index(drop=True)
+        )
 
     def route(
         self,
@@ -298,18 +381,17 @@ class FairPathRouter:
         language: str,
         model_id: str = "gemini/gemini-3.5-flash-lite",
         task_type: str = "other",
-        lam: float = 0.0,
+        lam: float = 500.0,
         translation_price_per_million_chars: float = 0.0,
     ) -> dict[str, Any]:
         """
-        Section 9 End-to-End Inference Pipeline:
-          1. Receive question, target language, and reasoning model
-          2. Extract structural features + Joshi ordinal language tier
-          3. Estimate native (C_n) and pivot (C_p) costs from pricing CSV
-          4. Predict 4-class outcome probabilities P(0..3)
-          5. Derive p_n = P(0)+P(2), p_p = P(0)+P(3)
-          6. Compute EU_n and EU_p using lambda
-          7. Route to 'pivot' if EU_p > EU_n else 'native'
+        End-to-end Model-Agnostic Relative Advantage Inference:
+          1. Extract structural features + Joshi ordinal language tier
+          2. Estimate native (C_n) and pivot (C_p) costs from pricing.csv
+          3. Predict 3-class relative probabilities [P(tie), P(native_wins), P(pivot_wins)]
+          4. Compute delta_p = P(pivot_wins) - P(native_wins) and P(pivot_wins | disagree)
+          5. Compute delta_EU = delta_p - lambda * (C_p - C_n)
+          6. Route to 'pivot' if delta_EU > 0 else 'native'
         """
         feats = extract_features(question=question, language=language, task_type=task_type)
         X_one = pd.DataFrame([feats])[FEATURE_COLS]
@@ -322,21 +404,26 @@ class FairPathRouter:
             translation_price_per_million_chars=translation_price_per_million_chars,
         )
 
-        probs = self.predict_proba(X_one)[0]
-        p_n = float(probs[0] + probs[2])
-        p_p = float(probs[0] + probs[3])
+        probs = self.predict_proba(X_one)
+        delta_p_arr, p_dis_arr, p_piv_cond_arr = derive_relative_advantage(probs)
+        delta_p = float(delta_p_arr[0])
+        p_disagree = float(p_dis_arr[0])
+        p_piv_given_disagree = float(p_piv_cond_arr[0])
 
-        eu_n, eu_p, decision = compute_expected_utility(p_n, p_p, c_n, c_p, lam=lam)
+        delta_c, delta_eu, decision = compute_relative_expected_utility(delta_p, c_n, c_p, lam=lam)
 
         return {
             "route": decision,
-            "p_native": round(p_n, 4),
-            "p_pivot": round(p_p, 4),
-            "probs": {CLASS_LABELS[i]: round(float(probs[i]), 4) for i in range(4)},
+            "delta_p": round(delta_p, 4),
+            "p_disagree": round(p_disagree, 4),
+            "p_pivot_given_disagree": round(p_piv_given_disagree, 4),
+            "relative_probs": {
+                RELATIVE_CLASS_LABELS[i]: round(float(probs[0, i]), 4) for i in range(3)
+            },
             "cost_native_usd": c_n,
             "cost_pivot_usd": c_p,
-            "eu_native": eu_n,
-            "eu_pivot": eu_p,
+            "delta_cost_usd": delta_c,
+            "delta_eu": delta_eu,
             "lambda": lam,
             "language": language,
             "model_id": model_id,
@@ -348,6 +435,7 @@ class FairPathRouter:
         out.parent.mkdir(parents=True, exist_ok=True)
         joblib.dump(
             {
+                "version": "relative_advantage_v1",
                 "pipeline": self.pipeline,
                 "pricing_path": str(self.cost_estimator.pricing_path),
                 "use_balanced_weights": self.use_balanced_weights,

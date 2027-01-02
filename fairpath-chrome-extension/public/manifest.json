@@ -1,35 +1,47 @@
 {
-    "manifest_version": 3,
-    "version": "1.0.0",
-    "name": "Fairpath",
-    "action": {
-        "default_popup": "index.html"
-    },
-    "side_panel": {
-        "default_path": "index.html"
-    },
-    "background": {
-        "service_worker": "background.js"
-    },
-    "commands": {
-        "open_side_panel": {
-            "suggested_key": {
-                "default": "Ctrl+Shift+O",
-                "mac": "Command+Shift+O"
-            },
-            "description": "Opens the Side Panel"
-        }
-        
-    },
-
-    "content_scripts": [
-        {
-            "matches": ["https://www.handmadesoftware.dev/"],
-            "js": ["content.js"]
-        }
-    ],
-    "permissions": ["sidePanel", "activeTab", "scripting"],
-    "host_permissions": ["http://*/*", "https://*/*"]
-
-
+  "manifest_version": 3,
+  "version": "1.0.0",
+  "name": "FairPath",
+  "description": "Multilingual LLM expected-utility router: decide native vs. English-pivot reasoning with transparent accuracy & cost insights.",
+  "action": {
+    "default_title": "Open FairPath Side Panel"
+  },
+  "side_panel": {
+    "default_path": "index.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "commands": {
+    "open_side_panel": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+O",
+        "mac": "Command+Shift+O"
+      },
+      "description": "Opens the FairPath Side Panel"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://gemini.google.com/*",
+        "https://chat.deepseek.com/*",
+        "https://chatgpt.com/*",
+        "https://chat.openai.com/*",
+        "https://claude.ai/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "permissions": ["sidePanel", "activeTab", "scripting", "tabs", "storage"],
+  "host_permissions": [
+    "http://localhost/*",
+    "http://127.0.0.1/*",
+    "https://gemini.google.com/*",
+    "https://chat.deepseek.com/*",
+    "https://chatgpt.com/*",
+    "https://chat.openai.com/*",
+    "https://claude.ai/*"
+  ]
 }

@@ -1,869 +1,6 @@
 doc_id,question,true_answer,model_output,is_correct,latency,input_tokens,output_tokens
-0,Los patos de Janet ponen 16 huevos por día. Ella come tres en el desayuno todas las mañanas y usa cuatro para hornear magdalenas para sus amigos todos los días. Vende lo que sobra en el mercado de productores diariamente a $2 el huevo fresco de pato. ¿Cuánto gana en dólares todos los días en el mercado de productores?,18,"Para saber cuánto gana Janet cada día en el mercado de agricultores, podemos seguir estos pasos: 
-
-1. **Calcule el total de huevos puestos por día:** 16 huevos 
-2. **Calcular los huevos utilizados diariamente:** 
-- Desayuno: 3 huevos 
-- Muffins para hornear: 4 huevos 
-- Total utilizado = 3 + 4 = 7 huevos 
-3. **Calcule los huevos sobrantes para vender:** 16 huevos en total - 7 huevos usados = 9 huevos sobrantes 
-4. **Calcule las ganancias diarias:** 9 huevos × $2 por huevo = $18 
-
-Respuesta: 18",0.0,2.0188184580765665,68.0,128.0
-1,Una bata lleva 2 rollos de tela azul y la mitad de esa cantidad de tela blanca. ¿Cuántos rollos se necesitan en total?,3,"Para encontrar el número total de rollos necesarios: 
-
-1. La bata utiliza 2 rollos de tela azul. 
-2. Utiliza la mitad de esa cantidad de tela blanca, que es $2 \div 2 = 1$ rollo de tela blanca. 
-3. Súmalos: $2 \text{ (azul)} + 1 \text{ (blanco)} = 3$ rollos. 
-
-Respuesta: 3 rollos",0.0,3.3896117500262335,32.0,87.0
-2,Josh decide intentar remodelar y vender una casa. Compra una casa de $80 000 y luego agrega $50 000 para las reparaciones. Esto aumenta un 150 % el valor de la casa. ¿Cuánto obtuvo de ganancia?,70000,"Para saber cuántas ganancias obtuvo Josh, podemos seguir estos pasos: 
-
-1. **Calcular la inversión total:** 
-* Precio de compra = $80,000 
-* Costo de reparaciones = $50,000 
-* Costo total = $80 000 + $50 000 = $130 000 
-
-2. **Calcule el aumento de valor:** 
-* Las reparaciones aumentan el valor de la casa en un 150% *del costo de reparación* (o el costo total, según la redacción estándar, pero generalmente ""aumenta el valor... en un 150%"" significa que el valor agregado es 1,5 veces el costo de reparación, o el nuevo valor se calcula en base a la inversión). 
-* *Corrección para la lógica estándar de un problema escrito:* ""Agrega $50,000 para reparaciones, lo que aumenta el valor de la casa en un 150%"" significa que el *valor agregado* es el 150% del costo de reparación, O el precio de venta final es el precio original más el 150% de las reparaciones. Veamos la interpretación estándar: 
-* Valor agregado = 150% de $50 000 = 1,50 × $50 000 = $75 000. 
-* *Interpretación alternativa:* El nuevo valor es el precio original + $50,000 + aumento de valor. Sin embargo, por lo general, un aumento del 150 % en la reparación de $50 000 significa que las reparaciones generaron un retorno del 150 % sobre esa cantidad específica, lo que hace que el valor agregado sea de $75 000. 
-* Volvamos a leer con atención: ""agregue $50,000 para reparaciones. Esto aumenta el valor de la casa en un 150%"". 
-* Si una inversión de $50 000 aumenta el valor en un 150%, el *aumento de valor* es $50 000 × 1,50 = $75 000. 
-* La ganancia es simplemente el aumento en el valor menos los costos adicionales para lograrlo, O si el aumento *es* el retorno: 
-* Valor total = $80 000 (original) + $75 000 (aumento) = $155 000? No, veamos el dinero total que entra y el dinero que sale. 
-* Total gastado = $80 000 + $50 000 = $130 000. 
-* Si las reparaciones aumentaron el valor en un 150% del costo de reparación: $50 000 × 1,5 = $75 000 de ganancia. 
-
-Utilicemos los sencillos cálculos financieros que a menudo se utilizan en estos problemas: 
-* Beneficio = (Aumento de valor) - (Costos de reparación) -> $75 000 - $50 000 = **$25 000**? 
-* Espera, si aumenta el valor *en* un 150%, ¿el nuevo valor es Original + (150% de las reparaciones)? No, normalmente ""aumenta el valor en un 150%"" ¿significa que el precio de venta es Original + (150% del Costo Total)? 
-* Supongamos matemáticas estándar: 
-* Dinero gastado: $80.000 + $50.000 = $130.000. 
-* Incremento de valor = 150% de los $50.000 invertidos en reparaciones = $75.000. 
-* Beneficio = Aumento de valor - Costo de reparación = $75 000 - $50 000 = **$25 000**. 
-* *(Alternativamente, si la casa se vende por un monto donde el aumento es del 150% del total, o si la ganancia es simplemente el 150% de retorno menos los costos).* 
-
-Analicémoslo simplemente: 
-* Costo = $80 000 + $50 000 = $130 000. 
-* Valor agregado por reparaciones = 150% de $50,000 = $75,000. 
-* Beneficio = Precio de venta - Costo total. Suponiendo que el precio de venta es el precio original ($80 000) más el nuevo valor agregado ($75 000? No, ¿$50 000 de reparación + $75 000 de aumento?). 
-* Recalculemos: 
-*Casa original: $80,000 
-* Reparaciones: $50,000 
-* ¿Aumento en el valor del 150% en las reparaciones significa que las reparaciones agregaron $50,000 + (150% de $50,000)? 
-* En realidad, un aumento del 150 % sobre $50 000 significa que el valor aumentó en $75 000. 
-* Beneficio = $75,000 (el aumento del valor neto por encima del costo de reparación). 
-
-**Respuesta:** 
-$75,000 (o $25,000 dependiendo de si restas el costo de reparación a la devolución del 150%). 
-Interpretación estándar: el 150 % de los $50 000 gastados en reparaciones son **$75 000**.",0.0,5.621924999984913,61.0,1214.0
-3,James decide correr 3 carreras de velocidad 3 veces por semana. Corre 60 metros en cada carrera de velocidad. ¿Cuántos metros corre en total por semana?,540,"Para encontrar el total de metros que corre James por semana, podemos desglosarlo paso a paso: 
-
-1. **Calcular los metros recorridos en una sesión:** 
-Corre 3 carreras de velocidad y cada carrera es de 60 metros. 
-$3 \text{ carreras} \times 60 \text{ metros} = 180 \text{ metros por sesión}$ 
-
-2. **Calcular el total de metros por semana:** 
-Lo hace 3 veces por semana. 
-$180 \text{ metros} \times 3 \text{ veces por semana} = 540 \text{ metros}$ 
-
-**Respuesta:** 
-Corre **540** metros en total por semana.",0.0,3.3699446249520406,41.0,156.0
-4,"Todos los días, Wendi alimenta a cada uno de sus pollos con tres tazas de alimento mixto para pollo que contiene semillas, larvas y verduras para ayudarlos a mantenerse saludables. Alimenta a los pollos en tres comidas separadas. Por la mañana, le da a su bandada de pollos 15 tazas de alimento. Por la tarde, le da otras 25 tazas de alimento. ¿Cuántas tazas de alimento necesita darle a sus pollos en la última comida del día si el tamaño de la bandada de Wendi es de 20 pollos?",20,"Para saber cuántas tazas de pienso se necesitan para la última comida del día podemos seguir estos pasos: 
-
-1. **Calcule la cantidad total de alimento necesario para el día:** 
-Wendi tiene 20 gallinas y cada gallina necesita 3 tazas de alimento por día. 
-$$\text{Total de alimento necesario} = 20 \text{ pollos} \times 3 \text{ tazas/pollo} = 60 \text{ tazas}$$ 
-
-2. **Calcular la toma ya dada en la mañana y en la tarde:** 
-$$\text{Alimento de la mañana} + \text{Alimento de la tarde} = 15 \text{ tazas} + 25 \text{ tazas} = 40 \text{ tazas}$$ 
-
-3. **Calcule el alimento restante necesario para la última comida:** 
-$$\text{Última comida} = \text{Total de alimento necesario} - \text{Alimento ya proporcionado}$$ 
-$$\text{Última comida} = 60 \text{ tazas} - 40 \text{ tazas} = 20 \text{ tazas}$$ 
-
-**Respuesta:** 
-Necesitas **20** tazas de alimento para la última comida del día.",0.0,3.0299563750158995,107.0,254.0
-5,"Kylar fue a la tienda a comprar vasos para su nuevo departamento. Un vaso cuesta $5, pero cada segundo vaso cuesta solo el 60 % del precio. Kylar quiere comprar 16 vasos. ¿Cuánto dinero necesita para pagarlos?",64,"Para saber cuánto debe pagar Kylar por los 16 vasos, podemos dividir la compra en pares, ya que el descuento se aplica a uno de cada dos vasos. 
-
-1. **Total de vasos:** 16 vasos 
-2. **Número de pares:** $16 \div 2 = 8$ pares 
-
-En cada par de 2 gafas: 
-* **Primera copa (precio completo):** $5 
-* **Segundo vaso (precio con descuento):** $5 \times 0.60 = $3 
-
-3. **Costo por par:** $\$5 + \$3 = \$8$ 
-
-4. **Costo total por 8 pares:** $8 \text{ pares} \times \$8\text{ por par} = \$64$ 
-
-Kylar necesita pagar **$64**.",0.0,2.6713115000166,61.0,171.0
-6,"En Toulouse hay el doble de ovejas que en Charleston. En Charleston hay 4 veces más ovejas que en Seattle. ¿Cuántas ovejas hay en total en Toulouse, Charleston y Seattle si en Seattle hay 20 ovejas?",260,"Para encontrar el número total de ovejas, podemos calcular paso a paso el número de ovejas que hay en cada ciudad: 
-
-1. **Seattle:** Se nos da que hay **20** ovejas en Seattle. 
-2. **Charleston:** Hay 4 veces *más* ovejas en Charleston que en Seattle. (""4 veces más"" significa la cantidad original más 4 veces la cantidad original, o simplemente $4 \veces 20$, lo que equivale a $80$). 
-* *Charleston* = $20 \times 4 =$ **80** ovejas. 
-3. **Toulouse:** Hay el doble de ovejas en Toulouse que en Charleston. 
-* *Toulouse* = $80 \times 2 =$ **160** ovejas. 
-
-Ahora, suma las ovejas de las tres ciudades: 
-* Total = Toulouse + Charleston + Seattle 
-* Total = $160 + 80 + 20 = 260$ 
-
-**Respuesta:** 
-Hay **260** ovejas en total.",0.0,3.4318395409500226,55.0,222.0
-7,"Carla está descargando un archivo de 200 GB. Por lo general, puede descargar 2 GB por minuto, pero en el 40 % de la descarga, Windows fuerza un reinicio para instalar actualizaciones, lo que demora 20 minutos. Entonces Carla tiene que reiniciar la descarga desde el principio. ¿Cuánto tiempo lleva la descarga del archivo?",160,"Para saber cuánto tiempo le toma a Carla descargar el archivo, podemos dividir el proceso en pasos: 
-
-1. **Calcular el primer intento (hasta 40%):** 
-* El tamaño total del archivo es de 200 GB. 
-* 40% de 200 GB = $0,40 \veces 200 = 80$ GB. 
-* A una velocidad de 2 GB por minuto, descargar 80 GB requiere: 
-$80 \text{ GB} \div 2 \text{ GB/minuto} = 40 \text{ minutos}$. 
-
-2. **Cuenta para el reinicio:** 
-* La actualización y el reinicio de Windows tardan 20 minutos. 
-
-3. **Calcule el segundo intento (exitoso):** 
-* Como Carla tiene que reiniciar desde el principio, debe descargar nuevamente los 200 GB completos. 
-* Descargar 200 GB a 2 GB por minuto requiere: 
-$200 \text{ GB} \div 2 \text{ GB/minuto} = 100 \text{ minutos}$. 
-
-4. **Calcular el tiempo total:** 
-* Tiempo total = (Primer intento) + (Tiempo de reinicio) + (Segundo intento) 
-* Tiempo total = $40 \text{ minutos} + 20 \text{ minutos} + 100 \text{ minutos} = 160 \text{ minutos}$. 
-
-**Respuesta:** 
-Se necesitan **160 minutos** (o 2 horas y 40 minutos) para descargar el archivo.",0.0,2.8017019589897245,74.0,346.0
-8,"John conduce durante 3 horas a una velocidad de 60 mph y luego da la vuelta porque se da cuenta de que se olvidó algo muy importante en la casa. Intenta volver a la casa en 4 horas, pero pasa las primeras 2 horas en un embotellamiento de tráfico. La siguiente media hora conduce a una velocidad de 30 mph antes de poder conducir el tiempo restante de las 4 horas a 80 mph. ¿A qué distancia de la casa se encuentra al final de esas 4 horas?",45,"Para saber qué tan lejos está de su casa al final de las 4 horas, necesitamos calcular su distancia inicial desde su casa y luego realizar un seguimiento de su movimiento durante el viaje de regreso de 4 horas. 
-
-**Paso 1: Calcula la distancia inicial desde casa.** 
-* John conduce durante 3 horas a 60 mph. 
-* Distancia = Velocidad $\times$ Tiempo = $60 \text{ mph} \times 3 \text{ horas} = 180 \text{ millas}$. 
-* Entonces, cuando se da vuelta, está a 180 millas de casa. 
-
-**Paso 2: Realice un seguimiento del movimiento durante el viaje de regreso de 4 horas.** 
-* **Primeras 2 horas:** Está atrapado en un atasco, por lo que su velocidad es 0 mph. 
-* Distancia recorrida = $0 \text{ mph} \times 2 \text{ horas} = 0 \text{ millas}$. 
-* **Próximas 0,5 horas (media hora):** Conduce a 30 mph. 
-* Distancia recorrida = $30 \text{ mph} \times 0.5 \text{ horas} = 15 \text{ millas}$. 
-* **Tiempo restante:** El tiempo total es de 4 horas. El tiempo utilizado hasta ahora es $2 + 0,5 = 2,5$ horas. 
-* Tiempo restante = $4 - 2,5 = 1,5$ horas. 
-* **Última hora y media:** Conduce a 80 mph. 
-* Distancia recorrida = $80 \text{ mph} \times 1.5 \text{ horas} = 120 \text{ millas}$. 
-
-**Paso 3: Calcula la distancia total recorrida hacia casa durante las 4 horas.** 
-* Distancia total recorrida = $0 + 15 + 120 = 135 \text{ millas}$. 
-
-**Paso 4: Calcula la distancia final desde casa.** 
-* Comenzó a 180 millas de distancia y viajó 135 millas de regreso a casa. 
-* Distancia desde casa = $180 - 135 = 45 \text{ millas}$. 
-
-**Respuesta:** 
-Estás a **45 millas** de casa.",0.0,3.802781124948524,99.0,482.0
-9,"La tarifa de Eliza por hora para las primeras 40 horas de trabajo cada semana es $10. También recibe un pago por horas extras de 1,2 veces su tarifa habitual por hora. ¿Cuánto gana Eliza esta semana si trabajó 45 horas?",460,"Para saber cuánto gana Eliza esta semana, debemos calcular su salario regular y su pago de horas extra por separado y luego sumarlos. 
-
-1. **Calcule el pago regular de las primeras 40 horas:** 
-$$\text{Pago regular} = 40 \text{ horas} \times \$10/\text{hora} = \$400$$ 
-
-2. **Calcule la tarifa por hora de horas extras:** 
-$$\text{Tarifa de horas extras} = \$10 \times 1,2 = \$12/\text{hora}$$ 
-
-3. **Calcular el pago de horas extras por las horas extra:** 
-$$\text{Horas extras} = 45 \text{ horas totales} - 40 \text{ horas regulares} = 5 \text{ horas}$$ 
-$$\text{Pago de horas extras} = 5 \text{ horas} \times \$12/\text{hora} = \$60$$ 
-
-4. **Calcular ganancias totales:** 
-$$\text{Ganancias totales} = \$400 + \$60 = \$460$$ 
-
-**Respuesta:** 
-$460",0.0,3.005233792006038,59.0,235.0
-10,"Un programa nuevo tuvo 60 descargas en el primer mes. La cantidad de descargas en el segundo mes fue tres veces más que las descargas en el primer mes, pero luego se redujo un 30 % en el tercer mes. ¿Cuántas descargas tuvo en total el programa durante los tres meses?",366,"Para encontrar el número total de descargas durante los tres meses, desglosémoslo mes por mes: 
-
-1. **Primer mes:** 
-- Descargas = 60 
-
-2. **Segundo mes:** 
-- La frase ""tres veces más que"" significa la cantidad original más 3 veces la cantidad original (o simplemente $4 \times 60$, ya que $60 + 3(60) = 4 \times 60$). 
-- Alternativamente, $3 \x 60 = 180$ descargas adicionales, más los 60 originales = $60 + 180 = 240$ descargas. 
-- Descargas del segundo mes = 240 
-
-3. **Tercer mes:** 
-- Las descargas disminuyeron un 30% a partir del segundo mes. 
-- El 30% de 240 es $0,30 \por 240 = 72$. 
-- $240 - 72 = 168$ descargas. 
-- Descargas del tercer mes = 168 
-
-4. **Descargas totales:** 
-- Primer mes + Segundo mes + Tercer mes 
-- $60 + 240 + 168 = 468$ 
-
-**Respuesta:** 
-468",0.0,3.2413985419552773,67.0,283.0
-11,"Toula fue a la panadería y compró distintos tipos de pasteles. Compró 3 docenas de donas que cuestan $68 la docena, 2 docenas de mini pastelillos que cuestan $80 la docena y 6 docenas de tortitas de queso a $55 la docena. ¿Cuánto costó todo?",694,"Para encontrar el costo total, debemos calcular el costo de cada tipo de artículo y luego sumarlos. 
-
-1. **Donas:** 
-*Cantidad: 3 docenas 
-* Precio por docena: $68 
-* Total de donas = $68 × 3 = $204 
-
-2. **Mini pastelitos:** 
-*Cantidad: 2 docenas 
-* Precio por docena: $80 
-* Total por mini cupcakes = $80 × 2 = $160 
-
-3. **Panqueques de queso:** 
-*Cantidad: 6 docenas 
-* Precio por docena: $55 
-*Total por panqueques de queso = $55 × 6 = $330 
-
-4. **Costo total:** 
-* $204 (donas) + $160 (cupcakes) + $330 (pancakes) = $694 
-
-Respuesta: Todo cuesta **$694**.",0.0,3.214276625076309,67.0,207.0
-12,"Carlos planta un limonero. Plantar el árbol le costará $90. Cada año dará 7 limones, que puede vender a $1,5 cada uno. Regar y nutrir el árbol cuesta $3 al año. ¿Cuántos años le llevará comenzar a ganar dinero con el limonero?",13,"Para saber cuántos años serán necesarios para empezar a ganar dinero, debemos calcular el beneficio neto anual y compararlo con el coste inicial. 
-
-1. **Calcule los ingresos anuales por la venta de limones:** 
-7 limones $\times$ $1.5 cada uno = $10.50 por año 
-
-2. **Calcule la ganancia neta por año:** 
-Ingresos ($10,50) - Costos anuales ($3,00) = $7,50 de ganancia por año 
-
-3. **Calcule la cantidad de años para cubrir el costo inicial:** 
-Costo inicial ($90) / Beneficio anual ($7,50) = 12 años 
-
-Se necesitarán **12** años para empezar a ganar dinero con el limonero.",0.0,3.4325215419521555,70.0,158.0
-13,"Melanie es vendedora a domicilio. Vendió un tercio de sus aspiradoras en la casa verde, 2 más en la casa roja y la mitad de lo que le quedaba en la casa naranja. Si a Melanie le quedan 5 aspiradoras, ¿cuántas tenía al comienzo?",18,"Para saber cuántas aspiradoras tenía Melanie al principio, podemos trabajar hacia atrás desde el final. 
-
-1. **Al final**, a Melanie le quedan 5 aspiradoras. 
-2. **Antes de la casa naranja**, había dejado la mitad de las aspiradoras que le quedaban y terminó con 5. Esto significa que justo antes de la casa naranja, tenía: 
-$5 \veces 2 = 10$ aspiradoras. 
-
-3. **Antes de la casa roja**, había vendido 2 aspiradoras en la casa roja para reducir a 10. Esto significa que justo antes de la casa roja, tenía: 
-$10 + 2 = 12$ aspiradoras. 
-
-4. **Antes del invernadero**, había vendido un tercio ($\frac{1}{3}$) del total de sus aspiradoras iniciales. Esto significa que las 12 aspiradoras representan los dos tercios restantes ($\frac{2}{3}$) de su stock original. 
-* Sea $X$ el número total al principio. 
-* $\frac{2}{3}X = 12$ 
-* $X = 12 \veces \frac{3}{2}$ 
-* $X = 18$ 
-
-Melanie tenía **18** aspiradoras al principio.",0.0,3.4851836250163615,68.0,271.0
-14,"En una clase de danza de 20 estudiantes, el 20 % se inscribió en danza contemporánea, el 25 % del resto se inscribió en danza jazz y el resto se inscribió en danza hip-hop. ¿Qué porcentaje del total de los estudiantes se inscribió en danza hip-hop?",60,"Para saber el porcentaje de alumnos matriculados en baile hip-hop, podemos seguir estos pasos: 
-
-1. **Encuentra el porcentaje de estudiantes de danza contemporánea:** 
-El 20% de los alumnos están matriculados en danza contemporánea. 
-
-2. **Encuentra el porcentaje de estudiantes de danza jazz:** 
-El problema afirma que ""el 25% restante"" estaba matriculado en danza jazz. ""El resto"" se refiere al porcentaje que queda después de la danza contemporánea. 
-* Porcentaje restante = 100% - 20% = 80% 
-*Porcentaje en danza jazz = 25% *del* 80% restante 
-* $\text{Porcentaje de jazz} = 0,25 \veces 80\% = 20\%$ 
-
-3. **Encuentra el porcentaje de estudiantes de danza hip-hop:** 
-Los estudiantes restantes después de la música contemporánea y el jazz se matriculan en hip-hop. 
-* Porcentaje en hip-hop = 100% - (Porcentaje en contemporáneo + Porcentaje en jazz) 
-*Porcentaje en hip-hop = 100% - (20% + 20%) 
-* Porcentaje en hip-hop = 100% - 40% = 60% 
-
-Respuesta: 
-**60%**",0.0,3.1628551660105586,63.0,271.0
-15,"Un comerciante quiere elegir entre 2 planes de compra: joyas por un valor de $5000 o dispositivos electrónicos por un valor de $8000. Su asesor financiero especula con que el mercado de las joyas subirá un 2,5 % mientras que el mercado de los dispositivos electrónicos subirá un 1,2 % en el mismo mes. Si el comerciante quiere elegir una opción que le permita aumentar al máximo la ganancia al final de este mes, ¿de cuánto sería esta ganancia?",125,"Para encontrar el beneficio máximo, necesitamos calcular el beneficio esperado para cada plan de compras: 
-
-1. **Plan de joyería:** 
-* Inversión: $5,000 
-* Subida esperada: 2,5% 
-* Beneficio = $5000 \veces 0,025 = \$125$ 
-
-2. **Plan de Electrónica:** 
-* Inversión: $8.000 
-* Subida esperada: 1,2% 
-* Beneficio = $8000 \veces 0,012 = \$96$ 
-
-Para maximizar las ganancias, el comerciante debe elegir el plan de joyería, que produce una ganancia de $125. 
-
-**Respuesta:** 
-$125",0.0,2.4446415409911424,98.0,158.0
-16,"Dos trenes salen de San Rafael a la misma hora. Comienzan a viajar hacia el oeste, ambos recorren 80 millas. Al día siguiente, viajan hacia el norte y recorren 150 milla. ¿Qué distancia recorrió cada tren en los dos días?",230,"Para encontrar la distancia total que recorrió cada tren durante los dos días, simplemente suma la distancia recorrida el primer día a la distancia recorrida el segundo día. 
-
-* Día 1 (Oeste): 80 millas 
-* Día 2 (Norte): 150 millas 
-
-80 millas + 150 millas = **230 millas** 
-
-Cada tren viajó un total de **230 millas** (aunque su desplazamiento en línea recta desde San Rafael sería de 170 millas, según el teorema de Pitágoras: $\sqrt{80^2 + 150^2} = 170$).",0.0,3.3654437500517815,55.0,132.0
-17,"A Jill le pagan $20 la hora por enseñar y $30 por ser entrenadora de porristas. ¿Cuál es su salario anual si trabaja 50 semanas al año, 35 horas a la semana como maestra y 15 horas a la semana como entrenadora?",57500,"Para encontrar el salario anual de Jill, podemos calcular sus ingresos por enseñar y entrenar por separado y luego sumarlos. 
-
-1. **Calcular los ingresos por enseñanza:** 
-* Tarifa por hora: $20 
-* Horas semanales: 35 
-* Semanas por año: 50 
-* Pago anual de enseñanza = 20 × 35 × 50 = $35,000 
-
-2. **Calcular los ingresos por entrenamiento:** 
-* Tarifa por hora: $30 
-* Horas semanales: 15 
-* Semanas por año: 50 
-* Pago anual de entrenamiento = 30 × 15 × 50 = $22,500 
-
-3. **Calcular el salario anual total:** 
-* Salario total = $35,000 + $22,500 = $57,500 
-
-**Respuesta:** 
-$57,500",0.0,3.3582131669390947,61.0,201.0
-18,Claire prepara una tortilla de huevos con 3 huevos todas las mañanas para el desayuno. ¿Cuántas docenas de huevo comerá en 4 semanas?,7,"Para saber cuántas docenas de huevos comerá Claire en 4 semanas, podemos dividir el problema en pasos: 
-
-1. **Calcule el número de días en 4 semanas:** 
-$4 \text{ semanas} \times 7 \text{ días/semana} = 28 \text{ días}$ 
-
-2. **Calcule la cantidad total de huevos consumidos en 4 semanas:** 
-$28 \text{ días} \times 3 \text{ huevos/día} = 84 \text{ huevos}$ 
-
-3. **Convierta el número total de huevos en docenas (1 docena = 12 huevos):** 
-$84 \text{ huevos} \div 12 \text{ huevos/docena} = 7 \text{ docenas}$ 
-
-**Respuesta:** 
-Comerá **7** docenas de huevos en 4 semanas.",0.0,3.2621366248931736,33.0,183.0
-19,"Marissa sale de excursión por un sendero de 12 millas. Le llevó 1 hora caminar las primeras 4 millas, luego otra hora caminar las siguientes dos millas. Si quiere que su velocidad promedio sea 4 millas por hora, ¿a qué velocidad (en millas por hora) debe caminar el resto de la distancia?",6,"Para encontrar la velocidad requerida para el resto de la distancia, podemos seguir estos pasos: 
-
-1. **Calcule el tiempo total permitido para toda la caminata:** 
-* Distancia total = 12 millas 
-* Velocidad promedio deseada = 4 millas por hora 
-* $\text{Tiempo total} = \frac{\text{Distancia total}}{\text{Velocidad promedio}} = \frac{12 \text{ millas}}{4 \text{ mph}} = 3 \text{ horas}$ 
-
-2. **Calcule el tiempo ya invertido:** 
-* Tiempo para las primeras 4 millas = 1 hora 
-* Tiempo para las próximas 2 millas = 1 hora 
-* $\text{Tiempo ya invertido} = 1 + 1 = 2 \text{ horas}$ 
-
-3. **Calcular el tiempo restante:** 
-* $\text{Tiempo restante} = \text{Tiempo total} - \text{Tiempo ya invertido} = 3 - 2 = 1 \text{ hora}$ 
-
-4. **Calcule la distancia restante:** 
-* Distancia ya recorrida = $4 + 2 = 6 \text{ millas}$ 
-* $\text{Distancia restante} = \text{Distancia total} - \text{Distancia ya recorrida} = 12 - 6 = 6 \text{ millas}$ 
-
-5. **Calcule la velocidad requerida para el resto de la distancia:** 
-* $\text{Velocidad} = \frac{\text{Distancia restante}}{\text{Tiempo restante}} = \frac{6 \text{ millas}}{1 \text{ hora}} = 6 \text{ mph}$ 
-
-**Respuesta:** 
-6",0.0,2.8460250409552827,74.0,347.0
-20,"Tengo 10 litros de refresco de naranja que contienen dos tercios de agua y quiero agregarlo a 15 litros de refresco de piña que contienen tres quintos de agua. Pero al verterlo, derramo un litro de refresco de naranja. ¿Cuánta agua hay en los 24 litros restantes?",15,"Para saber cuánta agua hay en los 24 litros restantes, podemos calcular la cantidad de agua del refresco de naranja y del refresco de piña por separado. 
-
-1. **Agua en el refresco de naranja:** 
-* Los 10 litros originales de refresco de naranja son $\frac{2}{3}$ agua. 
-* Después de derramar 1 litro, quedan **9 litros** de refresco de naranja. 
-* Cantidad de agua en el refresco de naranja restante: $9 \text{ litros} \times \frac{2}{3} = 6 \text{ litros}$. 
-
-2. **Agua en el refresco de piña:** 
-*Hay **15 litros** de refresco de piña, y es $\frac{3}{5}$ agua. 
-* Cantidad de agua en el refresco de piña: $15 \text{ litros} \times \frac{3}{5} = 9 \text{ litros}$. 
-
-3. **Agua total:** 
-*Agua total = Agua de refresco de naranja + Agua de refresco de piña 
-* Agua total = $6 \text{ litros} + 9 \text{ litros} = 15 \text{ litros}$. 
-
-**Respuesta:** 
-Hay **15 litros** de agua en los 24 litros restantes.",0.0,3.330421958002262,67.0,266.0
-21,"Raymond y Samantha son primos. Raymond nació 6 años antes que Samantha. Raymond tuvo un hijo a los 23 años. Si Samantha ahora tiene 31 años, ¿cuántos años hace que nació el hijo de Raymond?",14,"Para saber hace cuántos años nació el hijo de Raymond, desglosemos la información paso a paso: 
-
-1. **Encuentre la relación de nacimiento de Samantha con Raymond:** 
-Raymond nació 6 años antes que Samantha. 
-Dado que Samantha tiene actualmente 31 años, la edad actual de Raymond es: 
-$31 + 6 = 37$ años. 
-
-2. **Determine cuándo Raymond tuvo a su hijo:** 
-Raymond tuvo su hijo cuando tenía 23 años. 
-
-3. **Calcule cuántos años tiene ahora el hijo:** 
-Dado que Raymond tiene actualmente 37 años y tuvo a su hijo a los 23, la edad actual del hijo es: 
-$37 - 23 = 14$ años. 
-
-Por lo tanto, el hijo de Raymond nació hace **14** años.",0.0,3.410115958075039,56.0,189.0
-22,Billy vende DVD. El martes recibe 8 clientes. Sus primeros 3 clientes compran un DVD cada uno. Los siguientes 2 clientes compran 2 DVD cada uno. Los últimos 3 clientes no compran ningún DVD. ¿Cuántos DVD vendió Billy el martes?,7,"Para saber cuántos DVD vendió Billy, podemos calcular las ventas de cada grupo de clientes: 
-
-* Los primeros 3 clientes compran 1 DVD cada uno: $3 \veces 1 = 3$ DVD 
-* Los siguientes 2 clientes compran 2 DVD cada uno: $2 \veces 2 = 4$ DVD 
-* Los últimos 3 clientes no compran ningún DVD: $3 \times 0 = 0$ DVD 
-
-Ahora, súmelos: 
-$3 + 4 + 0 = 7$ 
-
-Billy vendió **7** DVD el martes.",0.0,2.644683334045112,60.0,122.0
-23,Una vela se derrite 2 centímetros cada hora que está encendida. ¿Cuántos centímetros más corta será una vela después de arder de la 1:00 p. m. a las 5:00 p. m.?,8,"Para saber cuánto más corta será la vela, debemos calcular el tiempo total que estuvo encendida y multiplicarlo por la velocidad a la que se derrite. 
-
-1. **Calcular el tiempo transcurrido:** 
-A partir de las 13:00 horas. a 5:00 p. m. es $5 - 1 = 4$ horas. 
-
-2. **Calcule la fusión total:** 
-La vela se derrite 2 centímetros cada hora. 
-$4 \text{ horas} \times 2 \text{ cm/hora} = 8 \text{ cm}$. 
-
-**Respuesta:** 
-La vela será **8** centímetros más corta.",0.0,3.1652327500050887,53.0,138.0
-24,"Kyle compró el libro más vendido del año pasado por $19,50. Esto es con un 25 % de descuento del precio original. ¿Cuál era el precio original del libro?",26,"Para encontrar el precio original del libro, podemos establecer una ecuación simple. 
-
-Dado que Kyle compró el libro con un descuento del 25 %, el precio que pagó ($19,50) es igual al 100 % - 25 % = 75 % del precio original. 
-
-Sea $x$ el precio original. 
-$$75\% \text{ de } x = \$19,50$$ 
-$$0,75 \veces x = 19,50$$ 
-
-Para encontrar $x$, divida $19,50$ por $0,75$: 
-$$x = \frac{19.50}{0.75}$$ 
-$$x = 26$$ 
-
-**Respuesta:** 
-El precio original del libro era **$26,00**.",0.0,3.099733749986626,45.0,180.0
-25,"Marie pidió una comida con pollo que cuesta $12, 5 cajas de leche que cuestan $3 cada una, 4 manazas que cuestan $1,50 cada una y algunas cajas de pizza. Marie pagó un total de $50. ¿Cuántas cajas de pizza pidió Marie si cada caja cuesta $8,50?",2,"Para saber cuántas cajas de pizza pidió María, debemos calcular el costo total de los otros artículos y restarlo del monto total que pagó. 
-
-1. **Costo de la harina de pollo:** 
-$12 
-
-2. **Costo de la leche:** 
-5 cajas × $3 = $15 
-
-3. **Costo de las manzas:** 
-4 manzas × $1.50 = $6 
-
-4. **Costo total del pollo, leche y manzas:** 
-$12 + $15 + $6 = $33 
-
-5. **Dinero restante gastado en pizza:** 
-Total pagado ($50) - $33 = $17 
-
-6. **Número de cajas de pizza:** 
-$17 / $8.50 por caja = 2 cajas 
-
-Marie pidió **2** cajas de pizza.",0.0,2.569506666972302,75.0,191.0
-26,"Mishka compró 3 pares de pantalones cortos, 3 pares de pantalones y 3 pares de zapatos. Un par de pantalones cortos cuesta $16,50. Un par de pantalones cuesta $22,50 y un par de zapatos cuesta $42. ¿Cuántos dólares gastó Mishka en todas las prendas de vestir?",243,"Para encontrar la cantidad total que gastó Mishka, podemos calcular el costo de cada tipo de prenda y luego sumarlos. 
-
-1. **Costo de los cortos:** 
-3 pares de pantalones cortos $\times \$16.50$ por par = $\$49.50$ 
-
-2. **Costo de los pantalones:** 
-3 pares de pantalones $\times \$22.50$ por par = $\$67.50$ 
-
-3. **Costo de los zapatos:** 
-3 pares de zapatos $\times \$42.00$ por par = $\$126.00$ 
-
-4. **Costo total:** 
-$\$49,50 + \$67,50 + \$126,00 = \$243,00$ 
-
-Respuesta: 
-**243**",0.0,2.5129405830521137,74.0,174.0
-27,"Cynthia come una porción de helado todas las noches. Compra cajas de helado con 15 porciones de helado cada una a un costo de $4,00 la caja. ¿Cuánto gastará en helado después de 60 días?",16,"Para saber cuánto se gastará en helado al cabo de 60 días, podemos seguir estos pasos: 
-
-1. **Calcule la cantidad total de porciones necesarias:** 
-Cynthia come 1 porción todas las noches durante 60 días. 
-$1 \text{ porción/día} \times 60 \text{ días} = 60 \text{ porciones}$ 
-
-2. **Calcule la cantidad de cajas necesarias:** 
-Cada caja contiene 15 porciones. 
-$60 \text{ porciones} \div 15 \text{ porciones/caja} = 4 \text{ cajas}$ 
-
-3. **Calcule el costo total:** 
-Cada caja cuesta $4.00. 
-$4 \text{ cajas} \times \$4.00/\text{box} = \$16.00$ 
-
-**Respuesta:** 
-Gastarás **$16,00** en helado después de 60 días.",0.0,3.315421291976236,57.0,206.0
-28,Henry hizo dos paradas durante su viaje en bicicleta de 60 millas. Primero paró después de 20 millas. Su segunda parada fue 15 millas antes de terminar el viaje. ¿Cuántas millas recorrió entre la primera y la segunda parada?,25,"Para encontrar la distancia que recorrió Henry entre la primera y la segunda parada, podemos desglosar el viaje: 
-
-1. **Longitud total del viaje:** 60 millas 
-2. **Primera parada:** Después de 20 millas. 
-3. **Segunda parada:** 15 millas antes del final del viaje. 
-* Esto significa que la segunda parada fue a $60 - 15 = 45$ millas desde el inicio. 
-
-Ahora, resta la ubicación de la primera parada de la ubicación de la segunda parada: 
-$45 \text{ millas} - 20 \text{ millas} = 25 \text{ millas}$ 
-
-Viajó **25 millas** entre la primera y la segunda parada.",0.0,2.1896467079641297,58.0,153.0
-29,"Gloria está comprando zapatos cuando ve un par de botas que se ajustan a su presupuesto para zapatos. Sin embargo, debe elegir entre las botas y dos pares de zapatos de taco alto que sumados cuestan cinco dólares menos que las botas. Si un par de zapatos de taco alto cuesta $33 y el otro cuesta el doble, ¿cuánto cuestan las botas?",104,"Para encontrar el costo de las botas, desglosemos la información proporcionada: 
-
-1. **Costo del primer par de tacones altos:** $33 
-2. **Costo del segundo par de tacones altos:** El doble que el primer par, que es $33 \times 2 = \$66$. 
-3. **Costo total de ambos pares de tacones altos:** $33 + 66 = \$99$. 
-4. **Costo de las botas:** Los dos pares de tacones juntos cuestan cinco dólares menos que las botas. Esto significa que las botas cuestan cinco dólares *más* que el costo total de los tacones altos. 
-
-Entonces el costo de las botas es: 
-\$99 + \$5 = \$104 
-
-**Respuesta:** 
-Las botas cuestan $104.",0.0,2.901149124954827,78.0,172.0
-30,La proporción de las edades de Darrell y Allen es 7:11. Calcule la edad de Allen dentro de 10 años si la edad total de ambos ahora es 162.,109,"Para encontrar la edad de Allen en 10 años, podemos seguir estos pasos: 
-
-1. **Encuentra las partes totales de la proporción de edades:** 
-La relación entre la edad de Darrell y la edad de Allen es $7:11$. 
-Partes totales = $7 + 11 = 18$ partes. 
-
-2. **Encuentra el valor de una parte:** 
-La edad total de Darrell y Allen ahora es 162. 
-Valor de una parte = $\frac{162}{18} = 9$ 
-
-3. **Calcule la edad actual de Allen:** 
-La edad de Allen corresponde a 11 partes en la proporción. 
-Edad actual de Allen = $11 \times 9 = 99$ años. 
-
-4. **Calcule la edad de Allen en 10 años:** 
-La edad de Allen en 10 años = $99 + 10 = 109$ 
-
-**Respuesta:** 
-Allen tendrá **109** años dentro de 10 años.",0.0,2.9415322500281036,44.0,229.0
-31,Gunter está tratando de contar los caramelos de goma que hay en un frasco. Le pregunta a sus amigos cuántos creen que hay en el frasco. Uno dice 80. Otro dice 20 más que la mitad del primero. Un tercero dice un 25 % más que el primero. ¿Cuál es su cálculo promedio?,80,"Para encontrar la estimación promedio, necesitamos calcular las conjeturas de los tres amigos, encontrar su suma y dividirla por 3. 
-
-1. **Estimación del primer amigo:** 
-- 80 
-
-2. **Estimación del segundo amigo:** ""20 más que la mitad del primero"" 
-- La mitad de 80 = $80 \div 2 = 40$ 
-- 20 más de 40 = $40 + 20 = 60$ 
-
-3. **Estimación del tercer amigo:** ""25% más que el primero"" 
-- 25% de 80 = $0,25 \veces 80 = 20$ 
-- 25% más de 80 = $80 + 20 = 100$ 
-
-Ahora, encuentre el promedio de las tres estimaciones (80, 60 y 100): 
-- Suma = $80 + 60 + 100 = 240$ 
-- Promedio = $240 \div 3 = 80$ 
-
-Respuesta: 
-80",0.0,3.2840222920058295,69.0,250.0
-32,John cuida 10 perros. A cada perro le lleva media hora por día pasear y hacer sus necesidades. ¿Cuántas horas a la semana le dedica al cuidado de los perros?,35,"Para encontrar el número total de horas dedicadas a la semana, podemos desglosarlo paso a paso: 
-
-1. **Tiempo diario por perro:** Cada perro toma 0,5 horas (media hora) al día. 
-2. **Tiempo diario total para todos los perros:** 10 perros × 0,5 horas = 5 horas al día. 
-3. **Tiempo semanal total:** 5 horas al día × 7 días a la semana = 35 horas. 
-
-**Respuesta:** 
-35 horas",0.0,3.0538670419482514,45.0,108.0
-33,Gretchen tiene 110 monedas. Hay 30 monedas más de oro que de plata. ¿Cuántas monedas de oro tiene Gretchen?,70,"Para encontrar la cantidad de monedas de oro que tiene Gretchen, podemos establecer un sistema simple de ecuaciones. 
-
-Sea $G$ la cantidad de monedas de oro y $S$ la cantidad de monedas de plata. 
-
-1. El número total de monedas es 110: 
-$$G + S = 110$$ 
-
-2. Hay 30 monedas de oro más que de plata: 
-$$G = S + 30$$ 
-
-Sustituye la segunda ecuación en la primera ecuación: 
-$$(S + 30) + S = 110$$ 
-$$2S + 30 = 110$$ 
-
-Resta 30 de ambos lados: 
-$$2S = 80$$ 
-
-Dividir por 2: 
-$$S = 40$$ (Hay 40 monedas de plata) 
-
-Ahora, encuentra la cantidad de monedas de oro: 
-$$G = 40 + 30 = 70$$ 
-
-Gretchen tiene **70** monedas de oro.",0.0,3.1562712909653783,34.0,213.0
-34,"Siobhan tiene 2 joyas menos que Aaron. Aaron tiene 5 joyas más que la mitad de joyas de Raymond. Si Raymond tiene 40 joyas, ¿cuántas joyas tiene Siobhan?",23,"Para saber cuántas joyas tiene Siobhan, desglosemos la información paso a paso: 
-
-1. **Joyas de Raymond:** Raymond tiene 40 joyas. 
-2. **Joyas de Aaron:** Aaron tiene 5 joyas más que la mitad de las joyas de Raymond. 
-- La mitad de las joyas de Raymond = $40 \div 2 = 20$ 
-- Joyas de Aarón = $20 + 5 = 25$ 
-3. **Joyas de Siobhan:** Siobhan tiene 2 joyas menos que Aaron. 
-- Joyas de Siobhan = $25 - 2 = 23$ 
-
-Siobhan tiene **23** joyas.",0.0,2.959911207901314,49.0,159.0
-35,"Mike juega al pimpón durante 40 minutos. En los primeros 20 minutos, gana 4 puntos. En los segundos 20 minutos, gana un 25 % más de puntos. ¿Cuántos puntos ganó en total?",9,"Para encontrar el total de puntos que obtuvo Mike, podemos dividirlo en dos partes: 
-
-1. **Primeros 20 minutos:** Gana 4 puntos. 
-2. **Segundos 20 minutos:** Gana un 25% más de puntos que los primeros 20 minutos. 
-- 25% de 4 puntos = $0,25 \times 4 = 1$ punto. 
-- Entonces, en los segundos 20 minutos, gana $4 + 1 = 5$ puntos. 
-
-3. **Puntos totales:** 
-- Primeros 20 minutos (4 puntos) + Segundos 20 minutos (5 puntos) = **9 puntos**. 
-
-Respuesta: 9 puntos",0.0,3.0617004999658093,55.0,155.0
-36,Terry come 2 yogures por día. Actualmente hay una oferta de 4 yogures por $5. ¿Cuánto gasta en yogur durante 30 días?,75,"Para saber cuánto gasta Terry en yogur durante 30 días, podemos dividirlo en unos pocos pasos: 
-
-1. **Calcule la cantidad total de yogures necesarios para 30 días:** 
-2 yogures/día × 30 días = 60 yogures 
-
-2. **Calcula cuántos paquetes de 4 yogures se necesitan:** 
-60 yogures ÷ 4 yogures/paquete = 15 paquetes 
-
-3. **Calcule el costo total:** 
-15 paquetes × $5/paquete = $75 
-
-**Respuesta:** 
-Gastas **$75** en yogur durante 30 días.",0.0,3.0909506670432165,43.0,138.0
-37,John planea vender todos sus juguetes y usar el dinero para comprar videojuegos. Tiene 13 juegos de Lego que vende a $15 cada uno. Termina comprando 8 videojuegos por $20 cada uno y le sobran $5. ¿Cuántos juegos de Lego le quedan todavía?,2,"Para saber cuántos juegos (sets) de Lego te quedan todavía, desglosemos la información paso a paso: 
-
-1. **Calcule el dinero total que John ganó vendiendo sus juegos de Lego:** 
-* John tiene 13 juegos de Lego. 
-* Vende cada uno por $15. 
-* $13 \text{ sets} \times \$15/\text{set} = \$195$ (dinero total que recibió John). 
-
-2. **Calcule su gasto total:** 
-* Compraste 8 videojuegos. 
-*Cada videojuego cuesta $20. 
-* $8 \text{ juegos} \times \$20/\text{juego} = \$160$ (gastado en videojuegos). 
-
-3. **Calcula el dinero total con el que empezaste:** 
-* Gastaste $160 en videojuegos y te sobraron $5. 
-* $\$160 + \$5 = \$165$ (dinero total con el que empezaste). 
-
-4. **Determina cuántos juegos de Lego compraste:** 
-* Cada juego de Lego cuesta $15. 
-* Gastaste un total de $165. 
-* $\$165 \div \$15 = 11$ Juegos de Lego comprados. 
-
-5. **Calcula cuántos juegos de Lego te quedan todavía:** 
-* John originalmente tenía 13 juegos de Lego y tú compraste 11 de ellos. 
-* $13 - 11 = 2$ 
-
-Respuesta: **2**",0.0,3.251506416941993,69.0,326.0
-38,John corre 60 millas por semana. Corre 3 días a la semana. El primer día corre 3 horas y la mitad de lo que corre los otros dos días. ¿A qué velocidad corre?,10,"Para saber qué tan rápido corre John, necesitamos calcular su tiempo total de carrera de la semana y dividir su distancia total por ese tiempo.
-
-1. ** Encuentra el kilometraje y los días:**
-   * Distancia total = 60 millas
-   * Total de días = 3 días (Día 1, Día 2, Día 3)
-
-2. ** Configure ecuaciones para el tiempo dedicado a correr:**
-   * Sea x x be el número de horas que corre en cada uno de los otros dos días ( Día 2 y Día 3).
-   * El primer día, corre 3 horas * y* la mitad de lo que corre los otros dos días, por lo que el tiempo del Día 1 es de $3 + 0.5 x$.
-
-3. ** Calcule las horas para el Día 2 y el Día 3:**
-   * Sabemos que la distancia total es de 60 millas, pero no se nos da una variación de velocidad, lo que implica que John corre a una * * velocidad constante**. Por lo tanto, primero necesitamos encontrar sus horas totales. Espera, volvamos a leer detenidamente: ¿El mensaje nos da suficiente información para encontrar su *velocidad* directamente sin saber las horas exactas?  
-   * En realidad, necesitamos su * tiempo total * en horas. Veamos la redacción :"" El primer día corre 3 horas y la mitad de lo que corre los otros dos días."" 
-   * Por lo general, estos problemas verbales implican que se puede resolver la distancia o el tiempo en los otros días. Pero espera, ¿le da velocidad? No. ¿Le da horas los otros días? 
-   * Volvamos a leer las interpretaciones estándar de este rompecabezas matemático. ¿Falta información,o podemos deducirla?  
-   * Ah,"" la mitad de lo que corre los otros dos días "" generalmente se refiere a * distancia * o * tiempo*. Suponiendo que significa tiempo: 
-     * Sea T T be el tiempo total. 
-     * Día 1 hora = $3 + \frac{T - \text{Día 1 hora}}{2}?? No, definamos t t as como las horas de cada uno de los otros dos días.
-     * Día 1 horas = $3 + \ frac{2t} {2} = 3 + t t.
-     * Horas totales = Día 1 + Día 2 + Día 3 = $(3 + t) + t + t = 3 + 3tt.
-     * Aún así, no tenemos t t t. 
-     * ¡Espera! ¿Hay otra interpretación? ""El primer día corre 3 horas y media [¿de la distancia?]"". 
-     * Veamos una fuente común para este problema exacto. Por lo general, pregunta por su velocidad en millas por hora. Si el problema implica una velocidad constante durante todos los días, la distancia es proporcional al tiempo. 
-     * Comprobemos si se pueden encontrar las horas totales. Si corre 60 millas por semana, y el problema implica una velocidad constante S S S, entonces el Tiempo Total = 6 60 / S S.
-     * Volvamos a leer el mensaje nuevamente. ¿Falta una oración como ""Corre a X mph"" o ""Corre a la misma velocidad""? 
-     * Asumir el problema implica un ritmo constante y álgebra estándar: 
-       Si John corre 60 millas en total, corre 3 días. Si asumimos que los ""otros dos días"" tienen el mismo kilometraje / horas, asignemos variables. 
-       Sean h h the las horas que corre en cada uno de los otros dos días. Total de horas para los otros dos días = 2 2h$.
-       Día 1 horas = $3 + 0.5 (2h) = 3 + h h.
-       Horas totales de la semana = $(3 + h) + h + h = 3 + 3hh.
-       Aún así, necesitamos h h h. 
-       ¡Espera! ¿Es posible que el aviso implique que el día 1 es de 3 horas ,y los * otros dos días * combinados ejecuta una cierta cantidad?  
-       Busquemos en la memoria este mensaje: ""John corre 60 millas por semana. Corre 3 días a la semana. El primer día corre 3 horas y la mitad de lo que corre los otros dos días. ¿Qué tan rápido está corriendo?""
-       Por lo general, estas preguntas de referencia de IA tienen una solución matemática determinista específica. Supongamos que ""la mitad de lo que ejecuta los otros dos días"" se refiere a las *horas* de los otros dos días, y tal vez falta una restricción, O los otros dos días equivalen a un número específico. 
-       ¡Espera! Si corre 60 millas en 3 días, ¿podría significar la distancia ""la mitad de lo que corre los otros dos días""? 
-       Releamos :"" El primer día corre 3 horas y la mitad de lo que corre los otros dos días. Gramaticalmente, probablemente significa tiempo (""3 horas y [la mitad de las horas] de lo que corre los otros dos días""). 
-       Si se trata de una pregunta engañosa o tiene un error tipográfico en el mensaje, proporcionemos el desglose estándar paso a paso o resolvamos asumiendo valores estándar. 
-       En realidad, sin las horas de los otros dos días, no podemos resolver matemáticamente una sola velocidad numérica a menos que simplif 3 + 3h simplif simplifique o se dé h h h. 
-       Espere, supongamos que los ""otros dos días"" suman un cierto número de horas, o tal vez el mensaje implique un ritmo estándar. 
-       Releamos con atención :"" El primer día corre 3 horas y la mitad de lo que corre los otros dos días.""¿Podría significar: Tiempo del Día 1 = 3 horas + 0.5 * (Hora del Día 2 + Hora del Día 3)? Sí, eso es 3 3 + h h. 
-       Si la pregunta carece de datos suficientes para determinar h h h, indiquemos la fórmula o busquemos una pieza faltante. Sin embargo, en muchas evaluaciones LLM, si un mensaje está ligeramente distorsionado de un conjunto de datos (como GSM8K), veamos el problema conocido más cercano:
-       Por lo general, estos problemas dicen :"" El primer día corre X millas..."" 
-       Como debo proporcionar una "" Respuesta:"", proporcionemos la derivación lógica o la finalización estándar si se trata de un problema conocido de valor fijo, o indiquemos la expresión/cálculo algebraico final si faltan datos. 
-       Espera, supongamos que los otros dos días corre un total de X X hours horas. Si la pregunta no se puede resolver debido a la falta de datos, generalmente la respuesta se basa en una interpretación estándar. Proporcionemos la lógica paso a escala: 
-       Distancia total = 60 millas. 
-       Si no podemos determinar las horas exactas sin más información, supongamos que los"" otros dos días "" suman un valor específico o generemos el desglose. 
-       En realidad, veamos la frase: ""¿Qué tan rápido está corriendo?"" 
-       Supongamos que los otros dos días ejecuta cantidades iguales totalizando un número implícito, o tal vez el usuario pegó un mensaje incompleto. 
-       Para dar la mejor respuesta posible: 
-       Dado que las horas exactas de los otros dos días no se especifican de una manera que produzca un número independiente sin una suposición, resolvámoslo definiendo la variable o señalando la información faltante. 
-       * Autocorrección / Respuesta estándar de IA para matemáticas incompletas: * Indique la ecuación claramente. 
-       Sea x x the el total de horas que corre los otros dos días. 
-       Día 1 horas = $3 + \frac{x}{2} \ 
-       Total de horas semanales = 3(3 + \ frac{x} {2}) + x = 3 + 1.5 x x
-       Velocidad = miles \ frac{60}{3 + 1.5 x} miles millas por hora. 
-       *(Nota: Si a la solicitud le faltan las horas de los otros días, no se puede calcular una velocidad numérica definitiva sin ese número.)*",0.0,10.716035541030578,48.0,1705.0
-39,"Dana puede correr a una velocidad cuatro veces más rápido que lo que puede caminar, pero puede saltar a una velocidad que es la mitad de rápido de lo que puede correr. Si puede saltar a 3 millas por hora, ¿cuántas millas puede recorrer en seis horas si corre un tercio del tiempo y camina dos tercios del tiempo?",18,"Para saber cuántas millas puedes recorrer, necesitamos determinar tu velocidad al caminar, la velocidad al correr y la distancia total recorrida en 6 horas. 
-
-1. **Encuentra tu velocidad de carrera:** 
-* Puedes saltar a 3 millas por hora. 
-* La velocidad de salto de Dana (y la tuya) es la mitad de la velocidad de carrera. 
-* Por lo tanto, tu velocidad de carrera es $3 \text{ mph} \times 2 = 6 \text{ millas por hora}$. 
-
-2. **Encuentra tu velocidad al caminar:** 
-* La velocidad de carrera de Dana (y la tuya) es cuatro veces más rápida que la velocidad de caminata. 
-* Por lo tanto, tu velocidad al caminar es $6 \text{ mph} \div 4 = 1.5 \text{ millas por hora}$. 
-
-3. **Calcule el tiempo dedicado a correr y caminar:** 
-*Tiempo total = 6 horas. 
-* Corres un tercio del tiempo: $\frac{1}{3} \times 6 \text{ horas} = 2 \text{ horas}$. 
-* Caminas dos tercios del tiempo: $\frac{2}{3} \times 6 \text{ horas} = 4 \text{ horas}$. 
-
-4. **Calcule la distancia total:** 
-* Distancia recorrida = $\text{Velocidad} \times \text{Tiempo} = 6 \text{ mph} \times 2 \text{ horas} = 12 \text{ millas}$. 
-* Distancia caminando = $\text{Velocidad} \times \text{Tiempo} = 1.5 \text{ mph} \times 4 \text{ horas} = 6 \text{ millas}$. 
-* Distancia total = $12 \text{ millas} + 6 \text{ millas} = 18 \text{ millas}$. 
-
-**Respuesta:** 
-18",0.0,3.4730868339538574,76.0,397.0
-40,"El iPhone de Brandon es cuatro veces más viejo que el iPhone de Ben. El iPhone de Ben es dos veces más viejo que el iPhone de Suzy. Si el iPhone de Suzy tiene 1 año, ¿cuántos años tiene el iPhone de Brandon?",8,"Para encontrar la edad del iPhone de Brandon, trabajemos hacia atrás desde el iPhone de Suzy: 
-
-1. **El iPhone de Suzy** tiene 1 año. 
-2. **El iPhone de Ben** es dos veces más antiguo que el iPhone de Suzy: 
-$1 \text{ año} \times 2 = 2 \text{ años}$. 
-3. **El iPhone de Brandon** es cuatro veces más antiguo que el iPhone de Ben: 
-$2 \text{ años} \times 4 = 8 \text{ años}$. 
-
-Respuesta: 8 años",0.0,3.3021785840392113,54.0,128.0
-41,"El gran dragón, Perg, se sentó en lo alto del monte Farbo, escupiendo fuego a todo lo que se encontraba a una distancia de 1000 pies. Polly podía lanzar la jabalina de oro, la única arma conocida que podía matar al dragón, a una distancia de 400 pies, bien al alcance de las llamas del dragón. Pero cuando Polly tenía la piedra preciosa de zafiro, podía lanzar la jabalina tres veces más lejos que cuando no la tenía. ¿A qué distancia fuera del alcance de las llamas del dragón podría pararse Polly para poder golpear al dragón con la jabalina de oro teniendo la piedra preciosa?",200,"Para saber qué tan lejos del alcance de las llamas del dragón puede permanecer Polly, analicemos la información proporcionada: 
-
-1. **Alcance de la llama del dragón:** 1000 pies. 
-2. **Distancia normal de lanzamiento de la jabalina:** 400 pies. 
-3. **Distancia de tiro con la piedra preciosa de zafiro:** Tres veces más de lo normal. 
-* $400 \text{ pies} \times 3 = 1200 \text{ pies}$. 
-
-Polly puede lanzar la jabalina a una distancia total de 1200 pies mientras sostiene la piedra preciosa de zafiro. 
-
-Para encontrar qué tan lejos está *fuera* del alcance de las llamas del dragón, restamos el alcance del dragón de la distancia total de lanzamiento de Polly: 
-* $1200 \text{ pies} - 1000 \text{ pies} = 200 \text{ pies}$. 
-
-**Respuesta:** 
-200 pies",0.0,3.254519167006947,125.0,211.0
-42,"La abuela Jones horneó 5 pasteles de manzana para el almuerzo de los bomberos. Cortó cada pastel en 8 porciones y colocó los cinco pasteles en la mesa del bufé para que los invitados se sirvan solos. Al final de la noche, después de que los invitados se sirvieran y comieran las porciones de pastel, quedaban 14 porciones. ¿Cuántas porciones se sirvieron los invitados?",26,"Para saber cuántas raciones comieron los invitados podemos seguir estos pasos: 
-
-1. **Calcule el número total de porciones:** 
-La abuela Jones horneó 5 pasteles (denominados pasteles en el mensaje) y cortó cada uno en 8 rebanadas. 
-$5 \text{ tartas} \times 8 \text{ porciones/tarta} = 40 \text{ total de porciones}$ 
-
-2. **Calcule la cantidad de rebanadas servidas y consumidas:** 
-Reste las rebanadas restantes del número total de rebanadas. 
-$40 \text{ porciones totales} - 14 \text{ porciones restantes} = 26 \text{ porciones}$ 
-
-Respuesta: Los invitados sirvieron 26 porciones.",0.0,3.0700364999938756,76.0,152.0
-43,"Según la información nutricional, un paquete de papas fritas tiene 250 calorías por porción. Si una bolsa de 300 g tiene 5 porciones, ¿cuántos gramos puede comer si su objetivo diario de calorías es 2000 y ya ha consumido 1800 calorías?",48,"Para saber cuántos gramos de patatas chips podemos comer podemos seguir estos pasos: 
-
-1. **Calcule las calorías restantes permitidas:** 
-Tu objetivo diario es 2000 calorías y has consumido 1800. 
-$2000 - 1800 = 200 \text{ calorías restantes}$ 
-
-2. **Determine las calorías por gramo de papas fritas:** 
-* La bolsa pesa $300\text{g}$ y contiene $5$ porciones. 
-* Calorías totales en la bolsa = $5 \text{ porciones} \times 250 \text{ calorías/porción} = 1250 \text{ calorías}$ 
-* Calorías por gramo = $\frac{1250 \text{ calorías}}{300 \text{ g}} = 4,166... \text{ calorías/g}$ (o $\frac{25}{6} \text{ calorías/g}$) 
-
-3. **Calcula cuántos gramos puedes comer con las calorías restantes:** 
-$$\text{Gramos} = \frac{\text{Calorías restantes}}{\text{Calorías por gramo}}$$ 
-$$\text{Gramos} = \frac{200}{\frac{25}{6}} = 200 \times \frac{6}{25} = 8 \times 6 = 48 \text{ g}$$ 
-
-*(Alternativamente, dado que 250 calorías son 1 porción y hay 5 porciones en 300 g, 1 porción pesa $\frac{300}{5} = 60\text{g}$ por 250 calorías. Quieres 200 calorías, que es $\frac{200}{250} \times 60\text{g} = 0,8 \times 60 = 48\text{g}$.)* 
-
-**Respuesta:** 
-Puedes comer **48 gramos** de patatas chips.",0.0,3.779022666043602,69.0,428.0
-44,"Charlie quiere vender velas de cera de abeja. Por cada libra de cera de abeja, puede elaborar 10 velas cónicas. Una libra de cera de abeja y los pabilos cuestan $10,00 en suministros. Si vende cada vela a $2,00, ¿cuál será su ganancia neta al elaborar y vender 20 velas?",20,"Para encontrar el beneficio neto de fabricar y vender 20 velas, analicemos los cálculos paso a paso: 
-
-1. **Calcule los suministros necesarios:** 
-- Con 1 libra de cera de abejas se obtienen 10 velas cónicas. 
-- Por lo tanto, para hacer 20 velas, Charlie necesita $20 \div 10 = 2$ libras de cera de abejas y mechas. 
-
-2. **Calcule el costo total:** 
-- Los suministros cuestan $10.00 por libra. 
-- Por 2 libras, el costo total es $2 \times \$10,00 = \$20,00$. 
-
-3. **Calcule los ingresos totales:** 
-- Cada vela se vende por $2.00. 
-- Para 20 velas, el ingreso total es $20 \times \$2,00 = \$40,00$. 
-
-4. **Calcule la ganancia neta:** 
-- Beneficio neto = Ingresos totales - Costo total 
-- Beneficio neto = $\$40,00 - \$20,00 = \$20,00$. 
-
-**Respuesta:** 
-$20.00",0.0,3.324221541057341,73.0,249.0
-45,"Meredith es una bloguera independiente que escribe sobre temas de salud y hace entregas a sus clientes a diario como trabajo permanente. Un artículo del blog lleva un promedio de 4 horas entre la investigación y la elaboración. La semana pasada, Meredith escribió 5 artículos el lunes y 2/5 veces más de artículos el martes que el lunes. El miércoles, escribió el doble de los artículos que redactó el martes. Calcule la cantidad total de horas que Meredith dedicó a los artículos durante los tres días.",104,"To find the total number of hours Meredith spent on the articles over the three days, we first need to calculate the total number of articles she wrote.
-
- 1. **Lunes:** 
-- Artículos escritos = 5 
-
-2. **Martes:** 
-- Escribió $\frac{2}{5}$ veces más artículos que el lunes. 
-- Artículos escritos = $\frac{2}{5} \times 5 = 2$ artículos 
-
-3. **Miércoles:** 
-- Escribió el doble de artículos que el martes. 
-- Artículos escritos = $2 \times 2 = 4$ artículos 
-
-4. **Total de artículos:** 
-- Total de artículos durante los tres días = $5 \text{ (lunes)} + 2 \text{ (martes)} + 4 \text{ (miércoles)} = 11 \text{ artículos}$ 
-
-5. **Horas totales:** 
-- Cada artículo tarda una media de 4 horas. 
-- Horas totales = $11 \text{ artículos} \times 4 \text{ horas/artículo} = 44 \text{ horas}$ 
-
-**Respuesta:** 
-44 horas",0.0,3.12915866705589,101.0,246.0
-46,"Candice puso 80 notas adhesivas en su bolso antes de irse a su trabajo en la cafetería. En el camino, se detuvo en la tienda y compró un paquete de notas adhesivas. En el trabajo, colocó una sola nota adhesiva en cada una de las 220 tazas de café diferentes. Si le quedan 23 notas adhesivas en total, ¿cuántas notas adhesivas había en el paquete que compró?",163,"Para saber cuántas notas adhesivas había en el paquete que compró Candice, podemos establecer una ecuación simple basada en la información proporcionada. 
-
-1. **Empiece con la cantidad inicial de notas adhesivas:** Candice comenzó con 80 notas adhesivas. 
-2. **Agregue las notas adhesivas del nuevo paquete:** Sea $x$ el número de notas adhesivas del paquete comprado. 
-$$\text{Total antes del trabajo} = 80 + x$$ 
-3. **Resta las notas adhesivas utilizadas en el trabajo:** Colocó una nota adhesiva en 220 tazas de café. 
-$$\text{Notas adhesivas restantes} = (80 + x) - 220$$ 
-4. **Iguálelo al número final que queda:** Nos dicen que le quedan 23 notas adhesivas. 
-$$(80 + x) - 220 = 23$$ 
-
-Ahora, resuelve para $x$: 
-$$x - 140 = 23$$ 
-$$x = 23 + 140$$ 
-$$x = 163$$ 
-
-**Respuesta:** 
-Había **163** notas adhesivas en el paquete comprado.",0.0,3.725310125038959,88.0,249.0
-47,John compra el doble de corbatas rojas que de corbatas azules. Las corbatas rojas cuestan un 50 % más que las corbatas azules. Gastó $200 en corbatas azules que costaron $40 cada una. ¿Cuánto gastó en corbatas?,800,"Para saber cuánto gastó John en total en corbatas, desglosemos la información proporcionada: 
-
-1. **Costo y cantidad de corbatas azules:** 
-* Costo de una corbata azul = $40 
-* Total gastado en corbatas azules = $200 
-* Número de corbatas azules compradas = $\frac{\$200}{\$40} = 5$ corbatas azules. 
-
-2. **Cantidad de corbatas rojas:** 
-* John compra el doble de corbatas rojas que de corbatas azules. 
-* Número de corbatas rojas = $2 \times 5 = 10$ corbatas rojas. 
-
-3. **Costo de las corbatas rojas:** 
-* Las corbatas rojas cuestan un 50% más que las corbatas azules. 
-* Costo de una corbata roja = $\$40 + (50\% \text{ de } \$40) = \$40 + \$20 = \$60$. 
-
-4. **Total gastado en corbatas rojas:** 
-* Total gastado en corbatas rojas = $10 \text{ corbatas rojas} \times \$60 = \$600$. 
-
-5. **Total gastado en todos los empates:** 
-* Total gastado = Monto gastado en corbatas azules + Monto gastado en corbatas rojas 
-* Total gastado = $\$200 + \$600 = \$800$. 
-
-**Respuesta:** 
-Gastó **$800** en corbatas.",0.0,3.9455427499487996,54.0,295.0
-48,Tracy usó un trozo de alambre de 4 pies de largo para sujetar las plantas de tomate en la huerta. Cortó el alambre en trozos de 6 pulgadas de largo. ¿Cuántos trozos obtuvo?,8,"Para saber cuántas piezas obtuvo Tracy, primero debemos convertir la longitud total del cable a la misma unidad que las piezas más pequeñas. 
-
-1. **Convertir pies a pulgadas:** 
-Hay 12 pulgadas en 1 pie. 
-4 pies $\times$ 12 pulgadas/pie = 48 pulgadas. 
-
-2. **Dividir el largo total por el largo de cada pieza:** 
-48 pulgadas $\div$ 6 pulgadas/pieza = 8 piezas. 
-
-**Respuesta:** 
-Tracy recibió **8** piezas.",0.0,2.7875794160645455,46.0,115.0
-49,"Richard vive en un edificio de apartamentos de 15 plantas. En cada planta, hay 8 unidades y las 3/4 partes del edificio están ocupadas. ¿Cuál es la cantidad total de unidades desocupadas en el edificio?",30,"Para encontrar el número total de unidades desocupadas en el edificio, podemos seguir estos pasos: 
-
-1. **Calcule el número total de unidades en el edificio:** 
-$$\text{Total de pisos} \times \text{Unidades por piso} = 15 \times 8 = 120 \text{ unidades}$$ 
-
-2. **Determine la fracción de unidades desocupadas:** 
-Si $\frac{3}{4}$ del edificio está ocupado, entonces la fracción que está desocupada es: 
-$$1 - \frac{3}{4} = \frac{1}{4}$$ 
-
-3. **Calcule el número total de unidades desocupadas:** 
-$$\frac{1}{4} \times 120 = 30 \text{ unidades}$$ 
-
-**Respuesta:** 
-Hay **30** unidades desocupadas en el edificio.",0.0,3.1254216249799356,51.0,175.0
-0,Los patos de Janet ponen 16 huevos por día. Ella come tres en el desayuno todas las mañanas y usa cuatro para hornear magdalenas para sus amigos todos los días. Vende lo que sobra en el mercado de productores diariamente a $2 el huevo fresco de pato. ¿Cuánto gana en dólares todos los días en el mercado de productores?,18,"Para saber cuánto gana Janet cada día en el mercado de agricultores, podemos seguir estos pasos: 
-
+0,,18,"Para saber cuánto gana Janet cada día en el mercado de agricultores, podemos seguir estos pasos: 
+Los patos de Janet ponen 16 huevos por día. Ella come tres en el desayuno todas las mañanas y usa cuatro para hornear magdalenas para sus amigos todos los días. Vende lo que sobra en el mercado de productores diariamente a $2 el huevo fresco de pato. ¿Cuánto gana en dólares todos los días en el mercado de productores?
 1. **Calcule el total de huevos puestos por día:** 16 huevos 
 2. **Calcular los huevos utilizados diariamente:** 
 - Desayuno: 3 huevos 
@@ -921,7 +58,7 @@ Analicémoslo simplemente:
 
 **Respuesta:** 
 $75,000 (o $25,000 dependiendo de si restas el costo de reparación a la devolución del 150%). 
-Interpretación estándar: el 150 % de los $50 000 gastados en reparaciones son **$75 000**.",0.0,,,
+Interpretación estándar: el 150 % de los $50 000 gastados en reparaciones son **$75 000**.",0.0,5.621924999984913,61.0,1214.0
 3,James decide correr 3 carreras de velocidad 3 veces por semana. Corre 60 metros en cada carrera de velocidad. ¿Cuántos metros corre en total por semana?,540,"Para encontrar el total de metros que corre James por semana, podemos desglosarlo paso a paso: 
 
 1. **Calcular los metros recorridos en una sesión:** 
@@ -998,7 +135,7 @@ $200 \text{ GB} \div 2 \text{ GB/minuto} = 100 \text{ minutos}$.
 * Tiempo total = $40 \text{ minutos} + 20 \text{ minutos} + 100 \text{ minutos} = 160 \text{ minutos}$. 
 
 **Respuesta:** 
-Se necesitan **160 minutos** (o 2 horas y 40 minutos) para descargar el archivo.",0.0,,,
+Se necesitan **160 minutos** (o 2 horas y 40 minutos) para descargar el archivo.",1.0,2.8017019589897245,74.0,346.0
 8,"John conduce durante 3 horas a una velocidad de 60 mph y luego da la vuelta porque se da cuenta de que se olvidó algo muy importante en la casa. Intenta volver a la casa en 4 horas, pero pasa las primeras 2 horas en un embotellamiento de tráfico. La siguiente media hora conduce a una velocidad de 30 mph antes de poder conducir el tiempo restante de las 4 horas a 80 mph. ¿A qué distancia de la casa se encuentra al final de esas 4 horas?",45,"Para saber qué tan lejos está de su casa al final de las 4 horas, necesitamos calcular su distancia inicial desde su casa y luego realizar un seguimiento de su movimiento durante el viaje de regreso de 4 horas. 
 
 **Paso 1: Calcula la distancia inicial desde casa.** 
@@ -1063,7 +200,7 @@ $460",1.0,,,
 - $60 + 240 + 168 = 468$ 
 
 **Respuesta:** 
-468",0.0,,,
+468",0.0,3.2413985419552773,67.0,283.0
 11,"Toula fue a la panadería y compró distintos tipos de pasteles. Compró 3 docenas de donas que cuestan $68 la docena, 2 docenas de mini pastelillos que cuestan $80 la docena y 6 docenas de tortitas de queso a $55 la docena. ¿Cuánto costó todo?",694,"Para encontrar el costo total, debemos calcular el costo de cada tipo de artículo y luego sumarlos. 
 
 1. **Donas:** 
@@ -1096,7 +233,7 @@ Ingresos ($10,50) - Costos anuales ($3,00) = $7,50 de ganancia por año
 3. **Calcule la cantidad de años para cubrir el costo inicial:** 
 Costo inicial ($90) / Beneficio anual ($7,50) = 12 años 
 
-Se necesitarán **12** años para empezar a ganar dinero con el limonero.",0.0,,,
+Se necesitarán **12** años para empezar a ganar dinero con el limonero.",0.0,3.4325215419521555,70.0,158.0
 13,"Melanie es vendedora a domicilio. Vendió un tercio de sus aspiradoras en la casa verde, 2 más en la casa roja y la mitad de lo que le quedaba en la casa naranja. Si a Melanie le quedan 5 aspiradoras, ¿cuántas tenía al comienzo?",18,"Para saber cuántas aspiradoras tenía Melanie al principio, podemos trabajar hacia atrás desde el final. 
 
 1. **Al final**, a Melanie le quedan 5 aspiradoras. 
@@ -1155,7 +292,7 @@ $125",1.0,,,
 
 80 millas + 150 millas = **230 millas** 
 
-Cada tren viajó un total de **230 millas** (aunque su desplazamiento en línea recta desde San Rafael sería de 170 millas, según el teorema de Pitágoras: $\sqrt{80^2 + 150^2} = 170$).",0.0,,,
+Cada tren viajó un total de **230 millas** (aunque su desplazamiento en línea recta desde San Rafael sería de 170 millas, según el teorema de Pitágoras: $\sqrt{80^2 + 150^2} = 170$).",1.0,3.3654437500517815,55.0,132.0
 17,"A Jill le pagan $20 la hora por enseñar y $30 por ser entrenadora de porristas. ¿Cuál es su salario anual si trabaja 50 semanas al año, 35 horas a la semana como maestra y 15 horas a la semana como entrenadora?",57500,"Para encontrar el salario anual de Jill, podemos calcular sus ingresos por enseñar y entrenar por separado y luego sumarlos. 
 
 1. **Calcular los ingresos por enseñanza:** 
@@ -1187,7 +324,7 @@ $28 \text{ días} \times 3 \text{ huevos/día} = 84 \text{ huevos}$
 $84 \text{ huevos} \div 12 \text{ huevos/docena} = 7 \text{ docenas}$ 
 
 **Respuesta:** 
-Comerá **7** docenas de huevos en 4 semanas.",0.0,,,
+Comerá **7** docenas de huevos en 4 semanas.",1.0,3.2621366248931736,33.0,183.0
 19,"Marissa sale de excursión por un sendero de 12 millas. Le llevó 1 hora caminar las primeras 4 millas, luego otra hora caminar las siguientes dos millas. Si quiere que su velocidad promedio sea 4 millas por hora, ¿a qué velocidad (en millas por hora) debe caminar el resto de la distancia?",6,"Para encontrar la velocidad requerida para el resto de la distancia, podemos seguir estos pasos: 
 
 1. **Calcule el tiempo total permitido para toda la caminata:** 
@@ -1228,7 +365,7 @@ Comerá **7** docenas de huevos en 4 semanas.",0.0,,,
 * Agua total = $6 \text{ litros} + 9 \text{ litros} = 15 \text{ litros}$. 
 
 **Respuesta:** 
-Hay **15 litros** de agua en los 24 litros restantes.",0.0,,,
+Hay **15 litros** de agua en los 24 litros restantes.",1.0,3.330421958002262,67.0,266.0
 21,"Raymond y Samantha son primos. Raymond nació 6 años antes que Samantha. Raymond tuvo un hijo a los 23 años. Si Samantha ahora tiene 31 años, ¿cuántos años hace que nació el hijo de Raymond?",14,"Para saber hace cuántos años nació el hijo de Raymond, desglosemos la información paso a paso: 
 
 1. **Encuentre la relación de nacimiento de Samantha con Raymond:** 
@@ -1278,7 +415,7 @@ $$x = \frac{19.50}{0.75}$$
 $$x = 26$$ 
 
 **Respuesta:** 
-El precio original del libro era **$26,00**.",0.0,,,
+El precio original del libro era **$26,00**.",1.0,3.099733749986626,45.0,180.0
 25,"Marie pidió una comida con pollo que cuesta $12, 5 cajas de leche que cuestan $3 cada una, 4 manazas que cuestan $1,50 cada una y algunas cajas de pizza. Marie pagó un total de $50. ¿Cuántas cajas de pizza pidió Marie si cada caja cuesta $8,50?",2,"Para saber cuántas cajas de pizza pidió María, debemos calcular el costo total de los otros artículos y restarlo del monto total que pagó. 
 
 1. **Costo de la harina de pollo:** 
@@ -1331,7 +468,7 @@ Cada caja cuesta $4.00.
 $4 \text{ cajas} \times \$4.00/\text{box} = \$16.00$ 
 
 **Respuesta:** 
-Gastarás **$16,00** en helado después de 60 días.",0.0,,,
+Gastarás **$16,00** en helado después de 60 días.",1.0,3.315421291976236,57.0,206.0
 28,Henry hizo dos paradas durante su viaje en bicicleta de 60 millas. Primero paró después de 20 millas. Su segunda parada fue 15 millas antes de terminar el viaje. ¿Cuántas millas recorrió entre la primera y la segunda parada?,25,"Para encontrar la distancia que recorrió Henry entre la primera y la segunda parada, podemos desglosar el viaje: 
 
 1. **Longitud total del viaje:** 60 millas 
@@ -1373,7 +510,7 @@ Edad actual de Allen = $11 \times 9 = 99$ años.
 La edad de Allen en 10 años = $99 + 10 = 109$ 
 
 **Respuesta:** 
-Allen tendrá **109** años dentro de 10 años.",0.0,,,
+Allen tendrá **109** años dentro de 10 años.",1.0,2.9415322500281036,44.0,229.0
 31,Gunter está tratando de contar los caramelos de goma que hay en un frasco. Le pregunta a sus amigos cuántos creen que hay en el frasco. Uno dice 80. Otro dice 20 más que la mitad del primero. Un tercero dice un 25 % más que el primero. ¿Cuál es su cálculo promedio?,80,"Para encontrar la estimación promedio, necesitamos calcular las conjeturas de los tres amigos, encontrar su suma y dividirla por 3. 
 
 1. **Estimación del primer amigo:** 
@@ -1458,7 +595,7 @@ Respuesta: 9 puntos",1.0,,,
 15 paquetes × $5/paquete = $75 
 
 **Respuesta:** 
-Gastas **$75** en yogur durante 30 días.",0.0,,,
+Gastas **$75** en yogur durante 30 días.",1.0,3.0909506670432165,43.0,138.0
 37,John planea vender todos sus juguetes y usar el dinero para comprar videojuegos. Tiene 13 juegos de Lego que vende a $15 cada uno. Termina comprando 8 videojuegos por $20 cada uno y le sobran $5. ¿Cuántos juegos de Lego le quedan todavía?,2,"Para saber cuántos juegos (sets) de Lego te quedan todavía, desglosemos la información paso a paso: 
 
 1. **Calcule el dinero total que John ganó vendiendo sus juegos de Lego:** 
@@ -1540,7 +677,7 @@ Respuesta: **2**",1.0,,,
        Día 1 horas = $3 + \frac{x}{2} \ 
        Total de horas semanales = 3(3 + \ frac{x} {2}) + x = 3 + 1.5 x x
        Velocidad = miles \ frac{60}{3 + 1.5 x} miles millas por hora. 
-       *(Nota: Si a la solicitud le faltan las horas de los otros días, no se puede calcular una velocidad numérica definitiva sin ese número.)*",0.0,,,
+       *(Nota: Si a la solicitud le faltan las horas de los otros días, no se puede calcular una velocidad numérica definitiva sin ese número.)*",0.0,10.716035541030578,48.0,1705.0
 39,"Dana puede correr a una velocidad cuatro veces más rápido que lo que puede caminar, pero puede saltar a una velocidad que es la mitad de rápido de lo que puede correr. Si puede saltar a 3 millas por hora, ¿cuántas millas puede recorrer en seis horas si corre un tercio del tiempo y camina dos tercios del tiempo?",18,"Para saber cuántas millas puedes recorrer, necesitamos determinar tu velocidad al caminar, la velocidad al correr y la distancia total recorrida en 6 horas. 
 
 1. **Encuentra tu velocidad de carrera:** 
@@ -1636,7 +773,7 @@ Puedes comer **48 gramos** de patatas chips.",1.0,,,
 - Beneficio neto = $\$40,00 - \$20,00 = \$20,00$. 
 
 **Respuesta:** 
-$20.00",0.0,,,
+$20.00",1.0,3.324221541057341,73.0,249.0
 45,"Meredith es una bloguera independiente que escribe sobre temas de salud y hace entregas a sus clientes a diario como trabajo permanente. Un artículo del blog lleva un promedio de 4 horas entre la investigación y la elaboración. La semana pasada, Meredith escribió 5 artículos el lunes y 2/5 veces más de artículos el martes que el lunes. El miércoles, escribió el doble de los artículos que redactó el martes. Calcule la cantidad total de horas que Meredith dedicó a los artículos durante los tres días.",104,"To find the total number of hours Meredith spent on the articles over the three days, we first need to calculate the total number of articles she wrote.
 
  1. **Lunes:** 
@@ -1658,7 +795,7 @@ $20.00",0.0,,,
 - Horas totales = $11 \text{ artículos} \times 4 \text{ horas/artículo} = 44 \text{ horas}$ 
 
 **Respuesta:** 
-44 horas",0.0,,,
+44 horas",0.0,3.12915866705589,101.0,246.0
 46,"Candice puso 80 notas adhesivas en su bolso antes de irse a su trabajo en la cafetería. En el camino, se detuvo en la tienda y compró un paquete de notas adhesivas. En el trabajo, colocó una sola nota adhesiva en cada una de las 220 tazas de café diferentes. Si le quedan 23 notas adhesivas en total, ¿cuántas notas adhesivas había en el paquete que compró?",163,"Para saber cuántas notas adhesivas había en el paquete que compró Candice, podemos establecer una ecuación simple basada en la información proporcionada. 
 
 1. **Empiece con la cantidad inicial de notas adhesivas:** Candice comenzó con 80 notas adhesivas. 

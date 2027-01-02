@@ -106,11 +106,12 @@ class FeedbackRequest(BaseModel):
 class DecisionMetadata(BaseModel):
     route: Literal["native", "pivot"]
     route_overridden: bool = False
-    p_native: float
-    p_pivot: float
-    class_probabilities: dict[str, float]
-    eu_native: float
-    eu_pivot: float
+    delta_p: float
+    p_disagree: float
+    p_pivot_given_disagree: float
+    relative_probabilities: dict[str, float]
+    delta_cost_usd: float
+    delta_eu: float
     lambda_value: float
     language: str
     language_auto_detected: bool

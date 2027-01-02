@@ -104,10 +104,10 @@ def build_training_dataset(
                 nat_ok = bool(row["is_correct_nat"] == 1.0)
                 piv_ok = bool(row["is_correct_piv"] == 1.0)
 
-                nat_in = float(row["input_tokens_nat"] or 0.0)
-                nat_out = float(row["output_tokens_nat"] or 0.0)
-                piv_in = float(row["input_tokens_piv"] or 0.0)
-                piv_out = float(row["output_tokens_piv"] or 0.0)
+                nat_in = 0.0 if pd.isna(row["input_tokens_nat"]) else float(row["input_tokens_nat"])
+                nat_out = 0.0 if pd.isna(row["output_tokens_nat"]) else float(row["output_tokens_nat"])
+                piv_in = 0.0 if pd.isna(row["input_tokens_piv"]) else float(row["input_tokens_piv"])
+                piv_out = 0.0 if pd.isna(row["output_tokens_piv"]) else float(row["output_tokens_piv"])
 
                 feats = extract_features(str(row["question"]), language=lang, task_type=domain)
                 records.append({
@@ -152,10 +152,10 @@ def build_training_dataset(
                 nat_ok = bool(row["is_correct_nat"] == 1.0)
                 piv_ok = bool(row["is_correct_piv"] == 1.0)
 
-                nat_in = float(row["input_tokens_nat"] or 0.0)
-                nat_out = float(row["output_tokens_nat"] or 0.0)
-                piv_in = float(row["input_tokens_piv"] or 0.0)
-                piv_out = float(row["output_tokens_piv"] or 0.0)
+                nat_in = 0.0 if pd.isna(row["input_tokens_nat"]) else float(row["input_tokens_nat"])
+                nat_out = 0.0 if pd.isna(row["output_tokens_nat"]) else float(row["output_tokens_nat"])
+                piv_in = 0.0 if pd.isna(row["input_tokens_piv"]) else float(row["input_tokens_piv"])
+                piv_out = 0.0 if pd.isna(row["output_tokens_piv"]) else float(row["output_tokens_piv"])
 
                 feats = extract_features(str(row["question"]), language=lang, task_type="mgsm_math")
                 records.append({

@@ -84,51 +84,49 @@ From `experiments/docs/evaluation_results.md`:
 
 ---
 
-## 4. FairPath 4-Class XGBoost Router Results (5-Fold `GroupKFold` CV)
+## 4. FairPath Model-Agnostic Relative Advantage Router Results (5-Fold `GroupKFold` CV)
 
-Evaluated strictly on grouped splits by `question_id` (`n = 3,828` rows = `638` unique questions × `6` languages; zero cross-language leakage).
+Evaluated strictly on grouped splits by `question_id` (`n = 3,828` rows = `638` unique questions × `6` languages; clean deduplicated & regex-corrected MGSM + Google Translate MMLU-ProX-Lite; zero cross-language leakage).
 
-### 4.1 Class Distribution (`ml/training_data.csv`)
+### 4.1 Relative Outcome Class Distribution (`ml/training_data.csv`)
 
 | Class | Label | Count | Share |
 | :---: | :--- | ---: | ---: |
-| `0` | `both_correct` | 2,528 | 66.0% |
-| `1` | `both_incorrect` | 582 | 15.2% |
-| `2` | `native_only` | 455 | 11.9% |
-| `3` | `pivot_only` | 263 | 6.9% |
+| `0` | `tie` (`both_correct` or `both_incorrect`) | 3,245 | 84.8% |
+| `1` | `native_wins` | 256 | 6.7% |
+| `2` | `pivot_wins` | 327 | 8.5% |
 
-### 4.2 Classifier & Calibration Metrics (MADLAD vs. Google Translate Training Data)
+### 4.2 Overall & Disagreement Diagnostics
 
-| Metric | Previous (MADLAD, `n = 3,240`) | **Retrained (GT, `n = 3,828`)** | Improvement |
-| :--- | ---: | ---: | ---: |
-| **4-Class Accuracy** | 0.5898 | **0.7098** | **+0.1200** |
-| **Macro F1** | 0.3444 | **0.3995** | **+0.0551** |
-| **Weighted F1** | 0.5278 | **0.6489** | **+0.1211** |
-| **Macro Precision / Recall** | 0.4194 / 0.3484 | **0.4677 / 0.3879** | **+0.048 / +0.040** |
-| **Multiclass Brier Score** | 0.5713 | **0.4529** | **-0.1184** (better) |
-| **Native Brier Score ($p_n$)** | 0.1701 | **0.1714** | +0.0013 |
-| **Pivot Brier Score ($p_p$)** | 0.2022 | **0.1515** | **-0.0507** (better) |
+| Metric | 5-Fold `GroupKFold` CV (`n = 3,828`) | 20% Grouped Holdout (`n = 768`) |
+| :--- | ---: | ---: |
+| **Disagreement ROC-AUC** (`n_disagree = 583`) | 0.5605 | **0.6897** |
+| **Disagreement Accuracy / Macro F1** | 0.5523 / 0.5364 | 0.6260 / — |
+| **Disagreement Brier Score** | 0.2571 | 0.2270 |
+| **3-Class Relative Accuracy / Weighted F1** | **0.8477** / **0.7846** | — |
+| **3-Class Multiclass Brier Score** | **0.2685** | — |
+| **Mean Predicted vs. Actual $\Delta p$** | `+0.0204` vs. `+0.0185` | — |
 
 ### 4.3 Per-Language Cross-Validation Performance
 
-| Language | `n` | 4-Class Accuracy | Macro F1 | Brier ($p_n$) | Brier ($p_p$) |
-| :--- | ---: | ---: | ---: | ---: | ---: |
-| **es** | 638 | **0.7727** | **0.4209** | 0.1501 | 0.1300 |
-| **te** | 638 | **0.7179** | 0.3929 | 0.1644 | 0.1471 |
-| **zh** | 638 | **0.7116** | 0.3813 | 0.1624 | 0.1568 |
-| **sw** | 638 | **0.7069** | 0.4118 | 0.1824 | 0.1597 |
-| **bn** | 638 | **0.6959** | 0.3132 | 0.1822 | 0.1466 |
-| **th** | 638 | **0.6536** | 0.4065 | 0.1868 | 0.1686 |
+| Language | `n` | `n_disagree` | Disagreement AUC | Disagreement Acc | Mean Pred $\Delta p$ | Mean Actual $\Delta p$ | 3-Class Acc |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **zh** | 638 | 90 | **0.6543** | 66.7% | -0.0080 | -0.0125 | 0.8574 |
+| **bn** | 638 | 110 | **0.6213** | 57.3% | +0.0581 | +0.0627 | 0.8339 |
+| **th** | 638 | 128 | **0.6151** | 63.3% | +0.0332 | +0.0345 | 0.7978 |
+| **sw** | 638 | 89 | 0.5137 | 52.8% | +0.0172 | +0.0110 | 0.8605 |
+| **te** | 638 | 103 | 0.4359 | 45.6% | +0.0125 | +0.0078 | 0.8370 |
+| **es** | 638 | 63 | 0.3905 | 38.1% | +0.0092 | +0.0078 | 0.8997 |
 
 ### 4.4 Expected-Utility Routing Sweep (Out-of-Fold, `n = 3,828`)
 
 | $\lambda$ | Pivot Rate | **Router Acc** | Always-Native Acc | Always-Pivot Acc | Oracle Acc | **Router Cost** | Native Cost | Pivot Cost | Cost vs. Native |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `0` | 46.4% | **78.13%** | 77.93% | 72.91% | 84.80% | \$0.6097 | \$0.6232 | \$0.5831 | **-2.2%** |
-| `50` | 46.7% | **78.21%** | 77.93% | 72.91% | 84.80% | \$0.5943 | \$0.6232 | \$0.5831 | **-4.6%** |
-| `200` | 49.7% | **78.37%** | 77.93% | 72.91% | 84.80% | \$0.5688 | \$0.6232 | \$0.5831 | **-8.7%** |
-| `500` | 54.3% | **78.58%** | 77.93% | 72.91% | 84.80% | \$0.5467 | \$0.6232 | \$0.5831 | **-12.3%** |
-| `1000` | 59.5% | **78.58%** | 77.93% | 72.91% | 84.80% | \$0.5299 | \$0.6232 | \$0.5831 | **-15.0%** |
-| `5000` | 66.5% | **78.89%** | 77.93% | 72.91% | 84.80% | \$0.5136 | \$0.6232 | \$0.5831 | **-17.6%** |
+| `0` | 61.7% | **79.65%** | 77.93% | 79.78% | 86.47% | \$0.5875 | \$0.6232 | \$0.5663 | -5.7% |
+| `50` | 62.5% | **79.81%** | 77.93% | 79.78% | 86.47% | \$0.5725 | \$0.6232 | \$0.5663 | -8.1% |
+| `200` | 64.2% | **79.75%** | 77.93% | 79.78% | 86.47% | \$0.5451 | \$0.6232 | \$0.5663 | -12.5% |
+| `500` | 67.8% | **79.73%** | 77.93% | 79.78% | 86.47% | \$0.5205 | \$0.6232 | \$0.5663 | **-16.5%** |
+| `1000` | 71.5% | **79.94%** | 77.93% | 79.78% | 86.47% | \$0.5067 | \$0.6232 | \$0.5663 | **-18.7%** |
+| `5000` | 75.5% | **80.07%** | 77.93% | 79.78% | 86.47% | \$0.4925 | \$0.6232 | \$0.5663 | **-21.0%** |
 
-**Bottom Line**: Across every $\lambda \ge 0$, the FairPath router **strictly dominates both Always-Native and Always-Pivot on accuracy AND cost simultaneously**, reaching **78.89% accuracy (+0.97% over Native)** at **\$0.5136 (-17.6% lower cost than Native and -11.9% lower than Always-Pivot)**.
+**Bottom Line**: On clean, deduplicated MGSM + GT MMLU data, the model-agnostic Relative Advantage router at $\lambda = 1000$–$5000$ **strictly dominates both Always-Native and Always-Pivot on accuracy (`79.94%–80.07%`) AND cost (`$0.4925–$0.5067`, -18.7% to -21.0% vs. Native and -10.5% to -13.0% vs. Always-Pivot)**.

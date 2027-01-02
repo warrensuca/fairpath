@@ -4,73 +4,45 @@
 
 FairPath uses a **decoupled two-stage decision architecture** for multilingual LLM routing:
 
-1. **Learned Correctness Predictor (ML)**: A 4-class `XGBoost` classifier predicts the joint correctness distribution over `(native, pivot)` reasoning outcomes purely from ex-ante prompt and language features.
-2. **Deterministic Cost Estimator + Expected Utility Policy (Non-ML)**: An independent pricing module computes estimated inference costs $C_n, C_p$ from a maintainable pricing CSV, and a configurable tradeoff parameter $\lambda$ selects the route with higher expected utility.
+1. **Learned Relative Advantage Predictor (ML)**: A model-agnostic 3-class `XGBoost` classifier predicts relative route outcomes (`tie`, `native_wins`, `pivot_wins`) purely from ex-ante prompt and language features, deriving expected accuracy lift $\Delta p(x) = P(\text{pivot\_wins} \mid x) - P(\text{native\_wins} \mid x)$ without memorizing a single LLM's baseline accuracy.
+2. **Deterministic Cost Estimator + Relative Expected Utility Policy (Non-ML)**: An independent pricing module (`ml/pricing.csv`, 40 supported models) computes $\Delta C(x) = C_p(x) - C_n(x)$, and a configurable tradeoff parameter $\lambda$ selects Pivot whenever $\Delta EU(x) = \Delta p(x) - \lambda \Delta C(x) > 0$.
 
-### Why Decouple Correctness from Cost?
-- **Dynamic pricing resilience**: LLM token prices change frequently. If cost were baked into the training target (e.g., binary $\mathbb{1}(U_{\text{pivot}} > U_{\text{native}})$), every price drop or $\lambda$ adjustment would require regenerating labels and retraining the classifier.
-- **Dynamic $\lambda$ control**: Users can sweep $\lambda \in `0, \infty)$ at inference time to move smoothly along the Accuracy–Cost Pareto frontier without retraining.
-- **Richer probability structure**: Predicting all four joint outcomes captures both *whether* a question is solvable and *when* the two routes disagree.
+### Why Decouple Relative Advantage from Cost?
+- **Dynamic pricing resilience**: LLM token prices change frequently. If cost were baked into the training target, every price drop or $\lambda$ adjustment would require regenerating labels and retraining the classifier.
+- **Model-agnostic transfer**: Collapsing `both_correct` and `both_incorrect` into `tie` prevents overfitting to Gemini Flash-Lite's absolute accuracy, allowing $\Delta p(x)$ to transfer across all 40 models in `ml/pricing.csv`.
+- **Dynamic $\lambda$ control**: Users can sweep $\lambda \in [0, \infty)$ at inference time to move smoothly along the Accuracy–Cost Pareto frontier without retraining.
 
 ---
 
 ## 2. Mathematical Formulation
 
-### 2.1 Four-Class Joint Correctness Target
+### 2.1 Model-Agnostic 3-Class Relative Outcome Target
 
-For every `(question, language)` instance $x$, the classifier predicts a categorical distribution over four mutually exclusive outcomes:
+Instead of predicting absolute accuracy (`both_correct` vs. `both_incorrect`), FairPath collapses ties into a single class and predicts relative route advantage (`ml/router_pipeline.py`):
 
-| Class $k$ | Label | `native_correct` | `pivot_correct` | Interpretation |
-| :---: | :--- | :---: | :---: | :--- |
-| `0` | `both_correct` | `True` | `True` | Both routes succeed (cost-saving opportunity via pivot) |
-| `1` | `both_incorrect` | `False` | `False` | Neither route succeeds (minimize wasted cost) |
-| `2` | `native_only` | `True` | `False` | Native reasoning strictly outperforms pivot |
-| `3` | `pivot_only` | `False` | `True` | English-pivot reasoning strictly outperforms native |
+| Class $k$ | Label | Condition | Interpretation |
+| :---: | :--- | :--- | :--- |
+| `0` | `tie` | `native_correct == pivot_correct` | Both routes achieve the same outcome (cost decides) |
+| `1` | `native_wins` | `native_correct and not pivot_correct` | Native strictly outperforms English pivot |
+| `2` | `pivot_wins` | `pivot_correct and not native_correct` | English pivot strictly outperforms native |
 
-Target generation logic ([ml/dataset_builder.py`):
+### 2.2 Relative Advantage ($\Delta p$) & Disagreement Win Share
 
-```python
-def get_target(native_correct: bool, pivot_correct: bool) -> int:
-    if native_correct and pivot_correct:
-        return 0
-    elif not native_correct and not pivot_correct:
-        return 1
-    elif native_correct and not pivot_correct:
-        return 2
-    else:
-        return 3
-```
+Given the classifier's softmax output $\hat{P}(k \mid x)$ for $k \in \{0, 1, 2\}$:
 
-### 2.2 Marginal Route Correctness Probabilities
+$$\Delta p(x) = \hat{P}(\text{pivot\_wins} \mid x) - \hat{P}(\text{native\_wins} \mid x) \in [-1, 1]$$
 
-Given the classifier's softmax output $\hat{P}(k \mid x)$ for $k \in \{0, 1, 2, 3\}$:
+$$P(\text{disagree} \mid x) = \hat{P}(\text{pivot\_wins} \mid x) + \hat{P}(\text{native\_wins} \mid x)$$
 
-$$p_n(x) = \hat{P}(0 \mid x) + \hat{P}(2 \mid x)$$
+$$P(\text{pivot\_wins} \mid \text{disagree}, x) = \frac{\hat{P}(\text{pivot\_wins} \mid x)}{P(\text{disagree} \mid x)}$$
 
-$$p_p(x) = \hat{P}(0 \mid x) + \hat{P}(3 \mid x)$$
+### 2.3 Relative Expected Utility & Routing Rule
 
-- $p_n(x)$: Estimated probability that **native** reasoning produces the correct answer.
-- $p_p(x)$: Estimated probability that **English-pivot** reasoning produces the correct answer.
+Because $EU_p(x) > EU_n(x) \iff (p_p(x) - p_n(x)) - \lambda(C_p(x) - C_n(x)) > 0$, the routing decision depends **only** on $\Delta p(x)$ and $\Delta C(x) = C_p(x) - C_n(x)$:
 
-### 2.3 Expected Utility & Routing Rule
+$$\Delta EU(x) = \Delta p(x) - \lambda \bigl(C_p(x) - C_n(x)\bigr)$$
 
-Utility for a single query is defined as:
-
-$$U = \mathbb{1}(\text{correct}) - \lambda C_{\text{USD}}$$
-
-Taking expectation under the predicted marginal probabilities and deterministic cost estimates $C_n(x), C_p(x)$:
-
-$$EU_n(x) = p_n(x) - \lambda C_n(x)$$
-
-$$EU_p(x) = p_p(x) - \lambda C_p(x)$$
-
-$$\text{Route}(x) = \begin{cases} \text{Pivot} & \text{if } EU_p(x) > EU_n(x) \\ \text{Native} & \text{if } EU_n(x) \geq EU_p(x) \end{cases}$$
-
-Equivalently, Pivot is chosen whenever the expected accuracy gain exceeds the weighted cost difference:
-
-$$p_p(x) - p_n(x) > \lambda \bigl(C_p(x) - C_n(x)\bigr)$$
-
-Notice that when $C_p(x) < C_n(x)$ (common for high-fertility scripts like Telugu, Thai, and Swahili), the right-hand side is **negative**, allowing the router to select Pivot even when $p_p \approx p_n$ to capture token cost savings.
+$$\text{Route}(x) = \begin{cases} \text{Pivot} & \text{if } \Delta EU(x) > 0 \\ \text{Native} & \text{if } \Delta EU(x) \leq 0 \end{cases}$$
 
 ---
 
@@ -80,18 +52,18 @@ Notice that when $C_p(x) < C_n(x)$ (common for high-fertility scripts like Telug
 flowchart LR
     A["Raw Prompt + ISO Language + Task Type"] --> B["Feature Extractor (ml/features.py)"]
     B --> C["ColumnTransformer\n(OneHot: script, task_type\nPassthrough: 7 numeric/ordinal)"]
-    C --> D["XGBClassifier\n(multi:softprob, 4 classes)"]
-    D --> E["P(0), P(1), P(2), P(3)"]
-    E --> F["Marginal Probs\np_n = P(0)+P(2)\np_p = P(0)+P(3)"]
+    C --> D["XGBClassifier\n(multi:softprob, 3 classes)"]
+    D --> E["P(tie), P(native_wins), P(pivot_wins)"]
+    E --> F["Relative Advantage\nΔp = P(pivot_wins) - P(native_wins)"]
 
     A --> G["CostEstimator (ml/cost_estimator.py)"]
-    H["ml/pricing.csv"] --> G
-    G --> I["Estimated Costs\nC_n, C_p (USD)"]
+    H["ml/pricing.csv (40 models)"] --> G
+    G --> I["Cost Difference\nΔC = C_p - C_n (USD)"]
 
-    F --> J["Expected Utility\nEU_n = p_n - λ·C_n\nEU_p = p_p - λ·C_p"]
+    F --> J["Relative Expected Utility\nΔEU = Δp - λ·ΔC"]
     I --> J
     K["Configurable λ"] --> J
-    J --> L{"EU_p > EU_n?"}
+    J --> L{"ΔEU > 0?"}
     L -- Yes --> M["Route: English Pivot"]
     L -- No --> N["Route: Native"]
 ```
@@ -102,8 +74,8 @@ flowchart LR
 
 | Component | Library / Version | Role |
 | :--- | :--- | :--- |
-| **Gradient Boosted Trees** | `xgboost 3.5.0` | 4-class `XGBClassifier` (`objective="multi:softprob"`) |
-| **Preprocessing & Validation** | `scikit-learn 1.9.1` | `ColumnTransformer`, `OneHotEncoder`, `Pipeline`, `GroupKFold`, `GroupShuffleSplit`, `brier_score_loss`, `calibration_curve` |
+| **Gradient Boosted Trees** | `xgboost 3.5.0` | 3-class model-agnostic `XGBClassifier` (`objective="multi:softprob"`) |
+| **Preprocessing & Validation** | `scikit-learn 1.9.1` | `ColumnTransformer`, `OneHotEncoder`, `Pipeline`, `GroupKFold`, `GroupShuffleSplit`, `roc_auc_score`, `brier_score_loss`, `calibration_curve` |
 | **Data Processing** | `pandas 3.1.0`, `numpy 2.5.4` | Paired dataset assembly, feature matrices, metric aggregation |
 | **Artifact Serialization** | `joblib 1.6.0` | Persisting fitted `FairPathRouter` pipeline + metadata (`ml/fairpath_router.joblib`) |
 
@@ -112,10 +84,10 @@ flowchart LR
 ```python
 params = {
     "objective": "multi:softprob",
-    "num_class": 4,
+    "num_class": 3,
     "eval_metric": "mlogloss",
-    "n_estimators": 300,
-    "max_depth": 4,
+    "n_estimators": 250,
+    "max_depth": 3,
     "learning_rate": 0.05,
     "subsample": 0.8,
     "colsample_bytree": 0.8,
