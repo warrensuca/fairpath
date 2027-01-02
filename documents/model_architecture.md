@@ -4,7 +4,7 @@
 
 FairPath uses a **decoupled two-stage decision architecture** for multilingual LLM routing:
 
-1. **Learned Relative Advantage Predictor (ML)**: A model-agnostic 3-class `XGBoost` classifier predicts relative route outcomes (`tie`, `native_wins`, `pivot_wins`) purely from ex-ante prompt and language features, deriving expected accuracy lift $\Delta p(x) = P(\text{pivot\_wins} \mid x) - P(\text{native\_wins} \mid x)$ without memorizing a single LLM's baseline accuracy.
+1. **Learned Relative Advantage Predictor (ML)**: A model-agnostic 3-class `XGBoost` classifier predicts relative route outcomes (`tie`, `native_wins`, `pivot_wins`) purely from ex-ante prompt and language features, deriving expected accuracy lift $\Delta p(x) = P(\text{pivot wins} \mid x) - P(\text{native wins} \mid x)$ without memorizing a single LLM's baseline accuracy.
 2. **Deterministic Cost Estimator + Relative Expected Utility Policy (Non-ML)**: An independent pricing module (`ml/pricing.csv`, 46 supported models) computes $\Delta C(x) = C_p(x) - C_n(x)$, and configurable parameters $(\lambda, \tau)$ select Pivot only when $\Delta EU(x) = \Delta p(x) - \lambda \Delta C(x) > \tau$.
 
 ### Why Decouple Relative Advantage from Cost?
@@ -30,11 +30,11 @@ Instead of predicting absolute accuracy (`both_correct` vs. `both_incorrect`), F
 
 Given the classifier's softmax output $\hat{P}(k \mid x)$ for $k \in \{0, 1, 2\}$:
 
-$$\Delta p(x) = \hat{P}(\text{pivot\_wins} \mid x) - \hat{P}(\text{native\_wins} \mid x) \in [-1, 1]$$
+$$\Delta p(x) = \hat{P}(\text{pivot wins} \mid x) - \hat{P}(\text{native wins} \mid x) \in [-1, 1]$$
 
-$$P(\text{disagree} \mid x) = \hat{P}(\text{pivot\_wins} \mid x) + \hat{P}(\text{native\_wins} \mid x)$$
+$$P(\text{disagree} \mid x) = \hat{P}(\text{pivot wins} \mid x) + \hat{P}(\text{native wins} \mid x)$$
 
-$$P(\text{pivot\_wins} \mid \text{disagree}, x) = \frac{\hat{P}(\text{pivot\_wins} \mid x)}{P(\text{disagree} \mid x)}$$
+$$P(\text{pivot wins} \mid \text{disagree}, x) = \frac{\hat{P}(\text{pivot wins} \mid x)}{P(\text{disagree} \mid x)}$$
 
 ### 2.3 Relative Expected Utility & UX Friction Threshold ($\tau$)
 

@@ -112,7 +112,7 @@ To prevent API failover timeouts, retry sleeps, and cold-start overhead from ske
 - **Reasoning level**:
   - `native_cloud_generate()` records `self.last_effective_latency = t_llm_success`.
   - `route_cloud_generate()` records:
-    $$\text{Effective Latency} = t_{\text{detect}} + t_{\text{trans\_in}}^{\text{success}} + t_{\text{llm}}^{\text{success}} + t_{\text{trans\_out}}^{\text{success}}$$
+    $$\text{Effective Latency} = t_{\text{detect}} + t_{\text{trans in}}^{\text{success}} + t_{\text{llm}}^{\text{success}} + t_{\text{trans out}}^{\text{success}}$$
 - **Harness level**: `MyCustomModel.generate_until()` reads `self.reasoning_model.last_effective_latency`, never including `self.sleep_time` rate-limit pauses.
 
 ---
@@ -130,7 +130,7 @@ To prevent API failover timeouts, retry sleeps, and cold-start overhead from ske
 2. Extract 9 structural + ordinal tier features via `extract_features()`.
 3. Estimate `(C_n, C_p)` via `CostEstimator.estimate_route_costs()` (46 models in `ml/pricing.csv`).
 4. Predict 3-class relative probabilities `[P(tie), P(native_wins), P(pivot_wins)]` via fitted `XGBClassifier`.
-5. Derive $\Delta p = P(\text{pivot\_wins}) - P(\text{native\_wins})$ and $P(\text{pivot\_wins} \mid \text{disagree})$.
+5. Derive $\Delta p = P(\text{pivot wins}) - P(\text{native wins})$ and $P(\text{pivot wins} \mid \text{disagree})$.
 6. Compute $\Delta EU = \Delta p - \lambda (C_p - C_n)$.
 7. Return `"pivot"` if $\Delta EU > \tau$ else `"native"`, along with `pivot_recommended` ($\Delta p > 5\%$), `suppressed_by_friction`, and full diagnostic metadata.
 
